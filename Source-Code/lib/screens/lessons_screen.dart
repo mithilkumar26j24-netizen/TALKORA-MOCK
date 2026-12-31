@@ -26,6 +26,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
   int _viewMode = 0;
   LearningTrack? _selectedTrack;
   LessonCategory? _selectedCategory;
+  LessonDifficulty? _selectedDifficulty;
   bool _savedOnly = false;
 
   @override
@@ -41,6 +42,10 @@ class _LessonsScreenState extends State<LessonsScreen> {
         return false;
       }
       if (_selectedCategory != null && lesson.category != _selectedCategory) {
+        return false;
+      }
+      if (_selectedDifficulty != null &&
+          lesson.difficulty != _selectedDifficulty) {
         return false;
       }
       if (_savedOnly && !widget.controller.isLessonBookmarked(lesson.id)) {
@@ -327,6 +332,13 @@ class _LessonsScreenState extends State<LessonsScreen> {
         ),
         const SizedBox(height: 22),
 
+        // Beginner Essentials Starter Section
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 45),
+          child: _buildBeginnerEssentials(context),
+        ),
+        const SizedBox(height: 22),
+
         // Track Sections
         ...List.generate(LearningTrack.values.length, (trackIndex) {
           final track = LearningTrack.values[trackIndex];
@@ -350,6 +362,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
                     onAction: () => setState(() {
                       _selectedTrack = track;
                       _selectedCategory = null;
+                      _selectedDifficulty = null;
                       _savedOnly = false;
                       _viewMode = 1;
                     }),
@@ -590,6 +603,196 @@ class _LessonsScreenState extends State<LessonsScreen> {
     );
   }
 
+  Widget _buildBeginnerEssentials(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final essentials = widget.controller.beginnerEssentials;
+    final doneCount = essentials
+        .where((lesson) => widget.controller.isLessonCompleted(lesson.id))
+        .length;
+    final allDone = essentials.isNotEmpty && doneCount == essentials.length;
+    const starterLabels = [
+      'Greetings',
+      'Self-Intro',
+      'Asking Questions',
+      'Everyday Chat',
+    ];
+    const starterIcons = [
+      Icons.waving_hand_outlined,
+      Icons.badge_outlined,
+      Icons.help_outline_rounded,
+      Icons.coffee_outlined,
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionHeader(
+          title: 'Beginner essentials',
+          subtitle:
+              '$doneCount of ${essentials.length} completed · Greetings, intros, questions & daily chats',
+          actionLabel: 'All beginner',
+          onAction: () => setState(() {
+            _selectedDifficulty = LessonDifficulty.beginner;
+            _selectedTrack = null;
+            _selectedCategory = null;
+            _savedOnly = false;
+            _viewMode = 1;
+          }),
+        ),
+        const SizedBox(height: 10),
+        PressableCard(
+          padding: const EdgeInsets.all(14),
+          borderColor: (allDone ? AppColors.success : AppColors.accentSage)
+              .withValues(alpha: isDark ? 0.34 : 0.24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: (allDone
+                              ? AppColors.success
+                              : AppColors.accentSage)
+                          .withValues(alpha: isDark ? 0.22 : 0.12),
+                      borderRadius: AppRadii.pillRadius,
+                    ),
+                    child: Text(
+                      allDone ? 'STARTER COMPLETE' : 'START HERE',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.6,
+                        color: allDone
+                            ? AppColors.success
+                            : AppColors.accentSage,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${essentials.isEmpty ? 0 : ((doneCount / essentials.length) * 100).round()}%',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: allDone
+                          ? AppColors.success
+                          : AppColors.accentSage,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              SmoothProgressBar(
+                value: essentials.isEmpty ? 0 : doneCount / essentials.length,
+                color: allDone ? AppColors.success : AppColors.accentSage,
+                height: 6,
+              ),
+              const SizedBox(height: 12),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  const spacing = 10.0;
+                  final tileWidth = (constraints.maxWidth - spacing) / 2;
+                  return Wrap(
+                    spacing: spacing,
+                    runSpacing: spacing,
+                    children: List.generate(essentials.length, (i) {
+                      final lesson = essentials[i];
+                      final completed =
+                          widget.controller.isLessonCompleted(lesson.id);
+                      final badgeLabel =
+                          i < starterLabels.length ? starterLabels[i] : lesson.title;
+                      final icon = i < starterIcons.length
+                          ? starterIcons[i]
+                          : Icons.menu_book_outlined;
+                      return SizedBox(
+                        width: tileWidth,
+                        child: InkWell(
+                          onTap: () => _openLesson(lesson),
+                          borderRadius: BorderRadius.circular(AppRadii.md),
+                          child: Container(
+                            padding: const EdgeInsets.all(11),
+                            decoration: BoxDecoration(
+                              color: (completed
+                                      ? AppColors.success
+                                      : colors.surfaceContainerHighest)
+                                  .withValues(
+                                alpha: completed
+                                    ? (isDark ? 0.16 : 0.08)
+                                    : (isDark ? 0.5 : 0.6),
+                              ),
+                              borderRadius: BorderRadius.circular(AppRadii.md),
+                              border: Border.all(
+                                color: completed
+                                    ? AppColors.success.withValues(alpha: 0.3)
+                                    : colors.outlineVariant,
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      completed
+                                          ? Icons.check_circle_rounded
+                                          : icon,
+                                      size: 18,
+                                      color: completed
+                                          ? AppColors.success
+                                          : AppColors.accentSage,
+                                    ),
+                                    const Spacer(),
+                                    Text(
+                                      Formatters.minutesLabel(
+                                        lesson.durationMinutes,
+                                      ),
+                                      style: theme.textTheme.labelSmall?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  badgeLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  lesson.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                    height: 1.25,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildBrowseView(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -659,6 +862,35 @@ class _LessonsScreenState extends State<LessonsScreen> {
                   scrollDirection: Axis.horizontal,
                   children: [
                     ChoiceChip(
+                      label: const Text('All levels'),
+                      selected: _selectedDifficulty == null,
+                      onSelected: (_) =>
+                          setState(() => _selectedDifficulty = null),
+                    ),
+                    const SizedBox(width: 8),
+                    ...LessonDifficulty.values.map(
+                      (level) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(level.label),
+                          selected: _selectedDifficulty == level,
+                          onSelected: (_) => setState(() {
+                            _selectedDifficulty =
+                                _selectedDifficulty == level ? null : level;
+                          }),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 36,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    ChoiceChip(
                       label: const Text('All categories'),
                       selected: _selectedCategory == null,
                       onSelected: (_) =>
@@ -702,6 +934,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
                         setState(() {
                           _selectedTrack = null;
                           _selectedCategory = null;
+                          _selectedDifficulty = null;
                           _savedOnly = false;
                         });
                       },

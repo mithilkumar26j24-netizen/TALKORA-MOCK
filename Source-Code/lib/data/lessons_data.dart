@@ -600,4 +600,207 @@ const List<Lesson> kLessons = [
       explanation: 'Slowing your first sentence lowers adrenaline and helps your natural voice settle in.',
     ),
   ),
+  Lesson(
+    id: 'beginner_greetings',
+    title: 'Natural Greetings for Any Setting',
+    subtitle: 'Open warm, confident conversations in formal and casual moments',
+    category: LessonCategory.dailyLife,
+    track: LearningTrack.conversationTechniques,
+    difficulty: LessonDifficulty.beginner,
+    durationMinutes: 3,
+    summary:
+        'Pick the right greeting for friends, classmates, coworkers, and new acquaintances — and pair it with relaxed warmth.',
+    xpReward: 40,
+    steps: [
+      LessonStep(
+        title: 'Match Your Greeting to the Moment',
+        body:
+            'A great greeting fits the setting. Use "Good morning" or "Nice to meet you" in formal spaces, and "Hey, how is your day going?" with peers and friends.',
+        takeaway: 'Simple, clear greetings always beat trying to sound overly rehearsed.',
+        comparison: PhraseComparison(
+          insteadOf: 'Hey... um, hi, sorry to bother you.',
+          trySaying: 'Good morning! Great to see you — how is your week starting?',
+          whyItWorks: 'Skipping unnecessary apologies makes your greeting sound warm, confident, and welcoming.',
+        ),
+        keyPhrases: [
+          'Good morning! How is your day going so far?',
+          'Hi, it is really nice to meet you.',
+          'Hey, great to run into you again!',
+        ],
+      ),
+      LessonStep(
+        title: 'Use Names and Easy Check-Ins',
+        body:
+            'Adding the other person\'s name creates instant connection. Pair it with a light check-in that is easy to answer in a sentence or two.',
+        takeaway: 'Greeting + Name + Warm Question sets an effortless tone.',
+        keyPhrases: [
+          'Hi Maya, how have you been lately?',
+          'Welcome in — glad you could make it today!',
+          'Take care, and have a great rest of your afternoon.',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Which greeting feels warmest and most confident when meeting someone new at a workshop?',
+      options: [
+        'Sorry, I am bad at meeting people.',
+        'Hi! Nice to meet you — what brought you to this workshop?',
+        'Hey.',
+      ],
+      correctIndex: 1,
+      explanation: 'A clear greeting paired with a light, relevant question makes the other person feel instantly comfortable.',
+    ),
+  ),
+  Lesson(
+    id: 'beginner_self_intro',
+    title: 'Confident Self-Introductions',
+    subtitle: 'Introduce yourself clearly in 15 seconds without freezing up',
+    category: LessonCategory.social,
+    track: LearningTrack.speakingConfidently,
+    difficulty: LessonDifficulty.beginner,
+    durationMinutes: 4,
+    summary:
+        'Use the Name–Focus–Connection formula to introduce yourself naturally in class, at events, and in interviews.',
+    xpReward: 45,
+    steps: [
+      LessonStep(
+        title: 'Use the Name–Focus–Connection Formula',
+        body:
+            'Start with your name, share one short line about what you do or study, and finish with a friendly detail or open question.',
+        takeaway: 'Three short sentences are all you need for a memorable introduction.',
+        comparison: PhraseComparison(
+          insteadOf: 'Hi, um, I am Sam, I do a bunch of stuff and yeah, nice to meet you I guess.',
+          trySaying: 'Hi, I am Sam. I am studying computer science and love building helpful apps. What are you working on these days?',
+          whyItWorks: 'It gives the listener two easy hooks to reply to and shows calm self-assurance.',
+        ),
+        keyPhrases: [
+          'Hi, I am [Name] — I work on [focus] and I am excited to be here.',
+          'Outside of [work/study], I really enjoy...',
+          'I would love to hear what you do as well!',
+        ],
+      ),
+      LessonStep(
+        title: 'Adapt Your Intro to the Setting',
+        body:
+            'Keep your core sentence steady and swap just the final line: mention a shared hobby in social chats, a course goal in class, or a relevant strength in interviews.',
+        takeaway: 'One flexible template beats memorizing five stiff scripts.',
+        keyPhrases: [
+          'In class: I am taking this course to sharpen my presentation skills.',
+          'At a meetup: A friend recommended this group — have you been coming long?',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'What is the best third step after saying your name and what you do or study?',
+      options: [
+        'Listing your entire resume from memory.',
+        'Adding one friendly detail or asking an easy question back.',
+        'Apologizing for feeling nervous.',
+      ],
+      correctIndex: 1,
+      explanation: 'A friendly detail or question turns a monologue into a two-way conversation immediately.',
+    ),
+  ),
+  Lesson(
+    id: 'beginner_asking_questions',
+    title: 'Asking Questions That Keep Chats Flowing',
+    subtitle: 'Move beyond dead-end yes/no prompts with genuine curiosity',
+    category: LessonCategory.social,
+    track: LearningTrack.communicationSkills,
+    difficulty: LessonDifficulty.beginner,
+    durationMinutes: 4,
+    summary:
+        'Learn how open "what" and "how" questions plus simple follow-ups take the pressure off you and make conversations effortless.',
+    xpReward: 45,
+    steps: [
+      LessonStep(
+        title: 'Swap Yes/No Prompts for "What" and "How"',
+        body:
+            'Questions starting with "Do you" or "Did you" often earn one-word answers. Starting with "What" or "How" invites stories, opinions, and natural warmth.',
+        takeaway: 'Good questions do the heavy lifting in any conversation.',
+        comparison: PhraseComparison(
+          insteadOf: 'Did you have a good weekend?',
+          trySaying: 'What was the highlight of your weekend?',
+          whyItWorks: '"Highlight" focuses memory on one fun detail so the other person has something easy to share.',
+        ),
+        keyPhrases: [
+          'What made you decide to try that?',
+          'How did that end up going for you?',
+          'What is the best part of your routine right now?',
+        ],
+      ),
+      LessonStep(
+        title: 'Build Follow-Ups From Their Last Answer',
+        body:
+            'You never have to invent clever topics from scratch. Pick one interesting word from what they just said and ask a brief follow-up about it.',
+        takeaway: 'Curious follow-ups show you are truly listening — not just waiting to talk.',
+        keyPhrases: [
+          'You mentioned [detail] — how did you get into that?',
+          'That sounds interesting! What surprised you most about it?',
+          'Tell me more about that part.',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Which question is most likely to keep a friendly conversation moving?',
+      options: [
+        'Do you like your class?',
+        'What has been the most interesting part of your class so far?',
+        'Is it hard?',
+      ],
+      correctIndex: 1,
+      explanation: 'Open "what" questions invite a real story instead of a quick yes or no.',
+    ),
+  ),
+  Lesson(
+    id: 'beginner_everyday_conversation',
+    title: 'Everyday Conversation Basics',
+    subtitle: 'Handle cafés, neighbors, errands, and casual chats with ease',
+    category: LessonCategory.dailyLife,
+    track: LearningTrack.conversationTechniques,
+    difficulty: LessonDifficulty.beginner,
+    durationMinutes: 4,
+    summary:
+        'Build relaxed confidence for everyday interactions by balancing polite clarity, quick back-and-forth, and warm goodbyes.',
+    xpReward: 45,
+    steps: [
+      LessonStep(
+        title: 'Use Simple, Polite Clarity in Daily Moments',
+        body:
+            'Whether ordering coffee, asking for directions, or chatting with a neighbor, brief warmth goes a long way: smile, state what you need plainly, and add a genuine thank-you.',
+        takeaway: 'Clear + kind beats stiff politeness every time.',
+        comparison: PhraseComparison(
+          insteadOf: 'Uh, give me one coffee. Or maybe tea. Wait, never mind.',
+          trySaying: 'Hi! Could I please get a medium oat latte? Thank you so much.',
+          whyItWorks: 'Calm, direct requests feel respectful and make everyday interactions smooth for both people.',
+        ),
+        keyPhrases: [
+          'Excuse me, could you point me toward...?',
+          'Thanks so much for your help — I really appreciate it.',
+          'How is your neighborhood week going?',
+        ],
+      ),
+      LessonStep(
+        title: 'Balance Sharing, Listening, and a Warm Close',
+        body:
+            'Aim for a friendly rhythm: share one short thought, ask one simple question, listen fully, and close by wishing them well when it is time to head out.',
+        takeaway: 'Short, pleasant everyday chats build confidence for bigger conversations.',
+        keyPhrases: [
+          'I have to run in a minute, though it was really nice catching up!',
+          'Hope the rest of your day goes smoothly.',
+          'See you around next time!',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Which closing feels warmest when ending a quick chat with a neighbor?',
+      options: [
+        'Okay, bye.',
+        'I should get going now — really nice talking with you! Have a great afternoon.',
+        'Walk away quietly once the topic ends.',
+      ],
+      correctIndex: 1,
+      explanation: 'Naming your transition warmly leaves a positive impression and makes future chats effortless.',
+    ),
+  ),
 ];

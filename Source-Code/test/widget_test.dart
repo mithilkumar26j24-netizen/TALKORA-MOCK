@@ -293,6 +293,40 @@ void main() {
     await tester.tap(find.text('Browse All'));
     await tester.pumpAndSettle();
     expect(find.text('All tracks'), findsOneWidget);
+    expect(find.text('All levels'), findsOneWidget);
+
+    controller.dispose();
+  });
+
+  testWidgets('Beginner essentials section displays starter lessons and opens greetings',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Beginner essentials'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Beginner essentials'), findsOneWidget);
+    expect(find.text('Greetings'), findsOneWidget);
+    expect(find.text('Self-Intro'), findsOneWidget);
+    expect(find.text('Asking Questions'), findsOneWidget);
+    expect(find.text('Everyday Chat'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Greetings'));
+    await tester.tap(find.text('Greetings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Match Your Greeting to the Moment'), findsOneWidget);
 
     controller.dispose();
   });

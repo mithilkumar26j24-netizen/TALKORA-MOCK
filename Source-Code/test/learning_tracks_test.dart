@@ -9,7 +9,7 @@ void main() {
   });
 
   group('Structured learning tracks', () {
-    test('defines all three core learning tracks with four lessons each', () async {
+    test('defines all three core learning tracks ordered by difficulty', () async {
       final controller = TalkoraController();
       await controller.load();
 
@@ -22,10 +22,21 @@ void main() {
         ],
       );
 
+      expect(
+        controller.lessonsInTrack(LearningTrack.communicationSkills).length,
+        5,
+      );
+      expect(
+        controller.lessonsInTrack(LearningTrack.conversationTechniques).length,
+        6,
+      );
+      expect(
+        controller.lessonsInTrack(LearningTrack.speakingConfidently).length,
+        5,
+      );
+
       for (final track in LearningTrack.values) {
         final lessons = controller.lessonsInTrack(track);
-        expect(lessons.length, 4, reason: '${track.label} should have 4 lessons');
-        // Verify ordered by ascending difficulty.
         for (var i = 1; i < lessons.length; i++) {
           expect(
             lessons[i].difficulty.index,
@@ -34,7 +45,7 @@ void main() {
         }
       }
 
-      expect(controller.lessons.length, 12);
+      expect(controller.lessons.length, 16);
       controller.dispose();
     });
 
@@ -48,11 +59,11 @@ void main() {
 
       final first = controller.nextLessonInTrack(track);
       expect(first, isNotNull);
-      expect(first!.id, 'speaking_drop_fillers');
+      expect(first!.difficulty, LessonDifficulty.beginner);
 
       await controller.completeLesson(first);
       expect(controller.completedLessonsInTrack(track), 1);
-      expect(controller.trackProgress(track), closeTo(0.25, 0.001));
+      expect(controller.trackProgress(track), closeTo(0.2, 0.001));
 
       final second = controller.nextLessonInTrack(track);
       expect(second?.id, isNot(first.id));
@@ -60,7 +71,7 @@ void main() {
       controller.dispose();
     });
 
-    test('search includes new speaking confidently lessons and track labels', () async {
+    test('search includes speaking confidently lessons and track labels', () async {
       final controller = TalkoraController();
       await controller.load();
 
@@ -71,7 +82,7 @@ void main() {
       );
 
       final trackResults = controller.searchContent('speaking confidently');
-      expect(trackResults.lessons.length, 4);
+      expect(trackResults.lessons.length, 5);
 
       controller.dispose();
     });
