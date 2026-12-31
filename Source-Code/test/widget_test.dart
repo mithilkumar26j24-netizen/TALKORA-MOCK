@@ -8,7 +8,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Talkora shell renders navigation destinations', (tester) async {
+  testWidgets('Welcome screen displays logo, tagline, and Get started button',
+      (tester) async {
     final controller = TalkoraController();
     await controller.load();
 
@@ -16,6 +17,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Talkora'), findsOneWidget);
+    expect(find.text('Learn. Speak. Connect.'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Lessons'), findsOneWidget);
     expect(find.text('Practice'), findsOneWidget);
@@ -24,9 +31,11 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('User can switch to Lessons and Practice tabs', (tester) async {
+  testWidgets('Returning user can switch across main navigation tabs',
+      (tester) async {
     final controller = TalkoraController();
     await controller.load();
+    await controller.completeWelcome();
 
     await tester.pumpWidget(TalkoraApp(controller: controller));
     await tester.pumpAndSettle();

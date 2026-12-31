@@ -556,6 +556,22 @@ class ProgressScreen extends StatelessWidget {
                 const SizedBox(height: 6),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.waving_hand_outlined,
+                    color: colors.primary,
+                  ),
+                  title: const Text(
+                    'View welcome screen',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text('Revisit the Talkora intro screen'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => controller.reopenWelcome(),
+                ),
+                const Divider(),
+                const SizedBox(height: 6),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
                   leading: const Icon(
                     Icons.restart_alt_rounded,
                     color: AppColors.danger,

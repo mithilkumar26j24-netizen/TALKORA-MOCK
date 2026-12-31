@@ -11,6 +11,7 @@ import '../widgets/metric_tile.dart';
 import '../widgets/motion.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/section_header.dart';
+import '../widgets/talkora_logo.dart';
 import 'lesson_detail_screen.dart';
 import 'roleplay_screen.dart';
 
@@ -71,23 +72,7 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [AppColors.primary, AppColors.primaryDeep],
-                              ),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(
-                              Icons.forum_outlined,
-                              color: Colors.white,
-                              size: 17,
-                            ),
-                          ),
+                          const TalkoraLogo(size: 32, showShadow: false),
                           const SizedBox(width: 10),
                           Text(
                             AppConstants.appName,

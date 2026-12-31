@@ -75,6 +75,7 @@ class TalkoraProgress {
     this.savedPhrases = const [],
     this.sessionHistory = const [],
     this.themeMode = ThemeMode.system,
+    this.hasSeenWelcome = false,
   });
 
   final String learnerName;
@@ -90,6 +91,7 @@ class TalkoraProgress {
   final List<PhraseEntry> savedPhrases;
   final List<PracticeSessionRecord> sessionHistory;
   final ThemeMode themeMode;
+  final bool hasSeenWelcome;
 
   int get level => (xp ~/ 200) + 1;
   int get xpInCurrentLevel => xp % 200;
@@ -117,6 +119,7 @@ class TalkoraProgress {
     List<PhraseEntry>? savedPhrases,
     List<PracticeSessionRecord>? sessionHistory,
     ThemeMode? themeMode,
+    bool? hasSeenWelcome,
   }) {
     return TalkoraProgress(
       learnerName: learnerName ?? this.learnerName,
@@ -133,6 +136,7 @@ class TalkoraProgress {
       savedPhrases: savedPhrases ?? this.savedPhrases,
       sessionHistory: sessionHistory ?? this.sessionHistory,
       themeMode: themeMode ?? this.themeMode,
+      hasSeenWelcome: hasSeenWelcome ?? this.hasSeenWelcome,
     );
   }
 
@@ -150,6 +154,7 @@ class TalkoraProgress {
         'savedPhrases': savedPhrases.map((e) => e.toJson()).toList(),
         'sessionHistory': sessionHistory.map((e) => e.toJson()).toList(),
         'themeMode': themeMode.name,
+        'hasSeenWelcome': hasSeenWelcome,
       };
 
   factory TalkoraProgress.fromJson(Map<String, dynamic> json) {
@@ -191,6 +196,7 @@ class TalkoraProgress {
           .map(PracticeSessionRecord.fromJson)
           .toList(),
       themeMode: themeMode,
+      hasSeenWelcome: json['hasSeenWelcome'] as bool? ?? false,
     );
   }
 }

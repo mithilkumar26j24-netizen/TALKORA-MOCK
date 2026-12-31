@@ -1,6 +1,6 @@
 abstract final class AppConstants {
   static const String appName = 'Talkora';
-  static const String appTagline = 'Speak clearly. Connect naturally.';
+  static const String appTagline = 'Learn. Speak. Connect.';
 
   static const String storageProgressKey = 'talkora_progress_v1';
 

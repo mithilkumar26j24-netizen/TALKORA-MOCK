@@ -6,6 +6,7 @@ import 'screens/home_screen.dart';
 import 'screens/lessons_screen.dart';
 import 'screens/practice_screen.dart';
 import 'screens/progress_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 
 class TalkoraApp extends StatefulWidget {
@@ -61,60 +62,86 @@ class _TalkoraAppState extends State<TalkoraApp> {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: _controller.progress.themeMode,
-          home: Builder(
-            builder: (ctx) {
-              final borderColor = Theme.of(ctx).colorScheme.outlineVariant;
-              return Scaffold(
-                body: TweenAnimationBuilder<double>(
-                  key: ValueKey(_selectedIndex),
-                  tween: Tween<double>(begin: 0.92, end: 1.0),
-                  duration: AppDurations.normal,
-                  curve: Curves.easeOutCubic,
-                  builder: (_, value, child) => Opacity(
-                    opacity: value,
-                    child: child,
-                  ),
-                  child: IndexedStack(
-                    index: _selectedIndex,
-                    children: destinations,
-                  ),
-                ),
-                bottomNavigationBar: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border(top: BorderSide(color: borderColor)),
-                  ),
-                  child: NavigationBar(
-                    selectedIndex: _selectedIndex,
-                    onDestinationSelected: (index) {
-                      if (index == _selectedIndex) return;
-                      setState(() => _selectedIndex = index);
-                    },
-                    destinations: const [
-                      NavigationDestination(
-                        icon: Icon(Icons.home_outlined),
-                        selectedIcon: Icon(Icons.home_rounded),
-                        label: 'Home',
+          home: AnimatedSwitcher(
+            duration: AppDurations.entrance,
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: child,
+            ),
+            child: !_controller.isLoaded
+                ? const Scaffold(
+                    key: ValueKey('loading'),
+                    body: SizedBox.shrink(),
+                  )
+                : !_controller.progress.hasSeenWelcome
+                    ? WelcomeScreen(
+                        key: const ValueKey('welcome'),
+                        onGetStarted: () {
+                          setState(() => _selectedIndex = 0);
+                          _controller.completeWelcome();
+                        },
+                      )
+                    : Builder(
+                        key: const ValueKey('shell'),
+                        builder: (ctx) {
+                          final borderColor =
+                              Theme.of(ctx).colorScheme.outlineVariant;
+                          return Scaffold(
+                            body: TweenAnimationBuilder<double>(
+                              key: ValueKey(_selectedIndex),
+                              tween: Tween<double>(begin: 0.92, end: 1.0),
+                              duration: AppDurations.normal,
+                              curve: Curves.easeOutCubic,
+                              builder: (_, value, child) => Opacity(
+                                opacity: value,
+                                child: child,
+                              ),
+                              child: IndexedStack(
+                                index: _selectedIndex,
+                                children: destinations,
+                              ),
+                            ),
+                            bottomNavigationBar: DecoratedBox(
+                              decoration: BoxDecoration(
+                                border: Border(
+                                  top: BorderSide(color: borderColor),
+                                ),
+                              ),
+                              child: NavigationBar(
+                                selectedIndex: _selectedIndex,
+                                onDestinationSelected: (index) {
+                                  if (index == _selectedIndex) return;
+                                  setState(() => _selectedIndex = index);
+                                },
+                                destinations: const [
+                                  NavigationDestination(
+                                    icon: Icon(Icons.home_outlined),
+                                    selectedIcon: Icon(Icons.home_rounded),
+                                    label: 'Home',
+                                  ),
+                                  NavigationDestination(
+                                    icon: Icon(Icons.menu_book_outlined),
+                                    selectedIcon: Icon(Icons.menu_book_rounded),
+                                    label: 'Lessons',
+                                  ),
+                                  NavigationDestination(
+                                    icon: Icon(Icons.forum_outlined),
+                                    selectedIcon: Icon(Icons.forum_rounded),
+                                    label: 'Practice',
+                                  ),
+                                  NavigationDestination(
+                                    icon: Icon(Icons.insights_outlined),
+                                    selectedIcon: Icon(Icons.insights_rounded),
+                                    label: 'Progress',
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                      NavigationDestination(
-                        icon: Icon(Icons.menu_book_outlined),
-                        selectedIcon: Icon(Icons.menu_book_rounded),
-                        label: 'Lessons',
-                      ),
-                      NavigationDestination(
-                        icon: Icon(Icons.forum_outlined),
-                        selectedIcon: Icon(Icons.forum_rounded),
-                        label: 'Practice',
-                      ),
-                      NavigationDestination(
-                        icon: Icon(Icons.insights_outlined),
-                        selectedIcon: Icon(Icons.insights_rounded),
-                        label: 'Progress',
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
           ),
         );
       },

@@ -89,6 +89,19 @@ class TalkoraController extends ChangeNotifier {
     await _storage.saveProgress(_progress);
   }
 
+  Future<void> completeWelcome() async {
+    if (_progress.hasSeenWelcome) return;
+    _progress = _progress.copyWith(hasSeenWelcome: true);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> reopenWelcome() async {
+    _progress = _progress.copyWith(hasSeenWelcome: false);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
   Future<void> setDailyGoal(int goal) async {
     _progress = _progress.copyWith(dailyGoal: goal);
     notifyListeners();
