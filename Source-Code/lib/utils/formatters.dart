@@ -1,4 +1,14 @@
 abstract final class Formatters {
+  static const List<String> _months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  static const List<String> _weekdays = [
+    'Monday', 'Tuesday', 'Wednesday', 'Thursday',
+    'Friday', 'Saturday', 'Sunday',
+  ];
+
   static String relativeDate(DateTime date, {DateTime? now}) {
     final reference = now ?? DateTime.now();
     final today = DateTime(reference.year, reference.month, reference.day);
@@ -9,11 +19,24 @@ abstract final class Formatters {
     if (diff == 1) return 'Yesterday';
     if (diff > 1 && diff < 7) return '$diff days ago';
 
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
-    return '${months[date.month - 1]} ${date.day}';
+    return shortDate(date);
+  }
+
+  static String shortDate(DateTime date) =>
+      '${_months[date.month - 1]} ${date.day}';
+
+  static String weekdayMonthDay(DateTime date) =>
+      '${_weekdays[date.weekday - 1]}, ${_months[date.month - 1]} ${date.day}';
+
+  static String timeUntilTomorrow({DateTime? now}) {
+    final reference = now ?? DateTime.now();
+    final tomorrow = DateTime(reference.year, reference.month, reference.day + 1);
+    final remaining = tomorrow.difference(reference);
+    final hours = remaining.inHours;
+    final minutes = remaining.inMinutes % 60;
+    if (hours <= 0) return '${minutes.clamp(1, 59)}m';
+    if (minutes == 0) return '${hours}h';
+    return '${hours}h ${minutes}m';
   }
 
   static String dateKey(DateTime date) {

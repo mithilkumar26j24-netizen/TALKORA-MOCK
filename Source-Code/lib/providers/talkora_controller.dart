@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
+import '../data/daily_topics_data.dart';
 import '../data/lessons_data.dart';
 import '../data/scenarios_data.dart';
 import '../models/auth_user.dart';
+import '../models/daily_topic.dart';
 import '../models/lesson.dart';
 import '../models/progress.dart';
 import '../models/scenario.dart';
@@ -32,6 +34,43 @@ class TalkoraController extends ChangeNotifier {
   List<Lesson> get lessons => kLessons;
   List<RoleplayScenario> get scenarios => kScenarios;
   List<DrillItem> get drills => kDrills;
+  List<DailyConversationTopic> get dailyTopics => kDailyTopics;
+
+  DailyConversationTopic dailyTopicForDate(DateTime date) =>
+      getDailyTopicForDate(date);
+
+  DailyConversationTopic get todayDailyTopic =>
+      getDailyTopicForDate(DateTime.now());
+
+  DailyTopicCompletion? dailyTopicCompletionForDate(DateTime date) {
+    final key = Formatters.dateKey(date);
+    for (final entry in _progress.dailyTopicHistory) {
+      if (entry.dateKey == key) return entry;
+    }
+    return null;
+  }
+
+  bool isDailyTopicCompletedForDate(DateTime date) =>
+      dailyTopicCompletionForDate(date) != null;
+
+  bool get isTodayDailyTopicCompleted =>
+      isDailyTopicCompletedForDate(DateTime.now());
+
+  int get completedDailyTopicsCount => _progress.dailyTopicHistory.length;
+
+  List<({DateTime date, DailyConversationTopic topic, DailyTopicCompletion? completion})>
+      recentDailyTopics({int days = 6, DateTime? referenceDate}) {
+    final base = referenceDate ?? DateTime.now();
+    final today = DateTime(base.year, base.month, base.day);
+    return List.generate(days, (index) {
+      final date = DateTime(today.year, today.month, today.day - (index + 1));
+      return (
+        date: date,
+        topic: getDailyTopicForDate(date),
+        completion: dailyTopicCompletionForDate(date),
+      );
+    });
+  }
 
   int get dailyActivitiesToday {
     final todayKey = Formatters.dateKey(DateTime.now());
@@ -382,6 +421,49 @@ class TalkoraController extends ChangeNotifier {
     );
     notifyListeners();
     await _storage.saveProgress(_progress);
+  }
+
+  Future<bool> completeDailyTopic({
+    required DailyConversationTopic topic,
+    String userResponse = '',
+    int? overallScore,
+    DateTime? date,
+  }) async {
+    final targetDate = date ?? DateTime.now();
+    final dateKey = Formatters.dateKey(targetDate);
+    final updatedHistory = List<DailyTopicCompletion>.from(
+      _progress.dailyTopicHistory,
+    );
+    final existingIndex =
+        updatedHistory.indexWhere((entry) => entry.dateKey == dateKey);
+    final isFirstCompletion = existingIndex < 0;
+
+    final completion = DailyTopicCompletion(
+      topicId: topic.id,
+      dateKey: dateKey,
+      completedAt: DateTime.now(),
+      userResponse: userResponse.trim(),
+      overallScore: overallScore,
+    );
+
+    if (existingIndex >= 0) {
+      updatedHistory[existingIndex] = completion;
+    } else {
+      updatedHistory.insert(0, completion);
+    }
+
+    final capped = updatedHistory.take(60).toList();
+    final xpGain = isFirstCompletion ? topic.xpReward : 5;
+
+    final nextProgress = _progress.copyWith(
+      dailyTopicHistory: capped,
+      xp: _progress.xp + xpGain,
+    );
+    _progress = isFirstCompletion ? _applyActivity(nextProgress) : nextProgress;
+
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+    return isFirstCompletion;
   }
 
   Future<void> toggleSavedPhrase({

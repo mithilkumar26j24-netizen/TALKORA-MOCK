@@ -7,6 +7,7 @@ import '../utils/formatters.dart';
 import '../widgets/category_badge.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/motion.dart';
+import 'daily_topic_screen.dart';
 import 'lesson_detail_screen.dart';
 
 class LessonsScreen extends StatefulWidget {
@@ -59,6 +60,20 @@ class _LessonsScreenState extends State<LessonsScreen> {
     );
   }
 
+  void _openTodayDailyTopic() {
+    final today = DateTime.now();
+    Navigator.of(context).push(
+      buildSmoothRoute<void>(
+        DailyTopicScreen(
+          controller: widget.controller,
+          topic: widget.controller.todayDailyTopic,
+          topicDate: today,
+          isToday: true,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -67,6 +82,11 @@ class _LessonsScreenState extends State<LessonsScreen> {
     final lessons = _filteredLessons;
     final total = widget.controller.lessons.length;
     final done = widget.controller.completedLessonsCount;
+    final showDailyBanner = _searchController.text.trim().isEmpty &&
+        _selectedCategory == null &&
+        !_savedOnly;
+    final todayTopic = widget.controller.todayDailyTopic;
+    final dailyDone = widget.controller.isTodayDailyTopicCompleted;
 
     return SafeArea(
       child: Column(
@@ -184,17 +204,114 @@ class _LessonsScreenState extends State<LessonsScreen> {
                   )
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
-                    itemCount: lessons.length,
+                    itemCount: lessons.length + (showDailyBanner ? 1 : 0),
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
-                      final lesson = lessons[index];
+                      if (showDailyBanner && index == 0) {
+                        return FadeSlideIn(
+                          child: PressableCard(
+                            onTap: _openTodayDailyTopic,
+                            padding: const EdgeInsets.all(15),
+                            color: dailyDone
+                                ? AppColors.success
+                                    .withValues(alpha: isDark ? 0.14 : 0.06)
+                                : colors.primary
+                                    .withValues(alpha: isDark ? 0.14 : 0.06),
+                            borderColor: (dailyDone
+                                    ? AppColors.success
+                                    : colors.primary)
+                                .withValues(alpha: 0.28),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 42,
+                                  height: 42,
+                                  decoration: BoxDecoration(
+                                    color: (dailyDone
+                                            ? AppColors.success
+                                            : colors.primary)
+                                        .withValues(
+                                      alpha: isDark ? 0.24 : 0.14,
+                                    ),
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadii.md),
+                                  ),
+                                  child: Icon(
+                                    dailyDone
+                                        ? Icons.check_circle_outline_rounded
+                                        : Icons.today_rounded,
+                                    size: 20,
+                                    color: dailyDone
+                                        ? AppColors.success
+                                        : colors.primary,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        dailyDone
+                                            ? 'DAILY CONVERSATION · DONE'
+                                            : 'TODAY\'S DAILY CONVERSATION',
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: dailyDone
+                                              ? AppColors.success
+                                              : colors.primary,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 0.5,
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        todayTopic.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.titleSmall
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 1),
+                                      Text(
+                                        todayTopic.question,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                          color: colors.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: dailyDone
+                                      ? AppColors.success
+                                      : colors.primary,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+                      final lessonIndex = showDailyBanner ? index - 1 : index;
+                      final lesson = lessons[lessonIndex];
                       final completed =
                           widget.controller.isLessonCompleted(lesson.id);
                       final bookmarked =
                           widget.controller.isLessonBookmarked(lesson.id);
 
                       return FadeSlideIn(
-                        delay: Duration(milliseconds: (index * 35).clamp(0, 210)),
+                        delay: Duration(
+                          milliseconds: (lessonIndex * 35).clamp(0, 210),
+                        ),
                         child: PressableCard(
                           onTap: () => _openLesson(lesson),
                           child: Column(

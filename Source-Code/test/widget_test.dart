@@ -127,4 +127,47 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Daily conversation section opens and completes today topic',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Daily conversation'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Daily conversation'), findsOneWidget);
+    expect(find.text('NEW TODAY'), findsOneWidget);
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Daily Conversation'), findsOneWidget);
+    expect(find.text('TOPIC OF THE DAY'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Practice your answer'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(
+      find.byType(TextField),
+      'I really appreciated a smooth project handoff this week. What went well for you lately?',
+    );
+    await tester.ensureVisible(find.text('Analyze & complete'));
+    await tester.tap(find.text('Analyze & complete'));
+    await tester.pumpAndSettle();
+
+    expect(controller.isTodayDailyTopicCompleted, isTrue);
+    expect(find.text('Completed'), findsOneWidget);
+
+    controller.dispose();
+  });
 }

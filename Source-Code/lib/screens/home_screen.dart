@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
+import '../models/daily_topic.dart';
 import '../models/lesson.dart';
 import '../models/scenario.dart';
 import '../providers/talkora_controller.dart';
@@ -12,6 +13,7 @@ import '../widgets/motion.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/section_header.dart';
 import '../widgets/talkora_logo.dart';
+import 'daily_topic_screen.dart';
 import 'lesson_detail_screen.dart';
 import 'roleplay_screen.dart';
 
@@ -49,6 +51,23 @@ class HomeScreen extends StatelessWidget {
         RoleplayScreen(
           controller: controller,
           scenario: scenario,
+        ),
+      ),
+    );
+  }
+
+  void _openDailyTopic(
+    BuildContext context,
+    DailyConversationTopic topic,
+    DateTime date,
+  ) {
+    Navigator.of(context).push(
+      buildSmoothRoute<void>(
+        DailyTopicScreen(
+          controller: controller,
+          topic: topic,
+          topicDate: date,
+          isToday: true,
         ),
       ),
     );
@@ -119,6 +138,10 @@ class HomeScreen extends StatelessWidget {
     final nextLesson = controller.nextRecommendedLesson;
     final recScenarios = controller.recommendedScenarios;
     final recLessons = controller.recommendedLessons;
+    final today = DateTime.now();
+    final todayTopic = controller.todayDailyTopic;
+    final todayCompletion = controller.dailyTopicCompletionForDate(today);
+    final dailyTopicDone = todayCompletion != null;
     final todayDone = controller.dailyActivitiesToday;
     final goalReached = todayDone >= progress.dailyGoal;
     final overallProgress = controller.overallLearningProgress;
@@ -300,6 +323,152 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // 2b. Daily Conversation Topic Section
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 70),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SectionHeader(
+                  title: 'Daily conversation',
+                  subtitle:
+                      '${Formatters.shortDate(today)} · One new topic every day',
+                  actionLabel: dailyTopicDone ? 'Review' : 'Open',
+                  onAction: () => _openDailyTopic(context, todayTopic, today),
+                ),
+                const SizedBox(height: 12),
+                PressableCard(
+                  onTap: () => _openDailyTopic(context, todayTopic, today),
+                  padding: const EdgeInsets.all(18),
+                  borderColor: dailyTopicDone
+                      ? AppColors.success.withValues(alpha: 0.32)
+                      : colors.primary.withValues(alpha: 0.24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CategoryBadge(
+                            category: todayTopic.category,
+                            compact: true,
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: (dailyTopicDone
+                                      ? AppColors.success
+                                      : colors.secondary)
+                                  .withValues(alpha: isDark ? 0.22 : 0.12),
+                              borderRadius: AppRadii.pillRadius,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  dailyTopicDone
+                                      ? Icons.check_circle_rounded
+                                      : Icons.auto_awesome_outlined,
+                                  size: 12,
+                                  color: dailyTopicDone
+                                      ? AppColors.success
+                                      : colors.secondary,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  dailyTopicDone ? 'DONE' : 'NEW TODAY',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.5,
+                                    color: dailyTopicDone
+                                        ? AppColors.success
+                                        : colors.secondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            '+${todayTopic.xpReward} XP',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: isDark
+                                  ? AppColors.accentGoldLight
+                                  : AppColors.accentGold,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        todayTopic.title,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '"${todayTopic.question}"',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          height: 1.32,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Icon(
+                            dailyTopicDone
+                                ? Icons.task_alt_rounded
+                                : Icons.schedule_outlined,
+                            size: 14,
+                            color: dailyTopicDone
+                                ? AppColors.success
+                                : colors.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              todayCompletion != null
+                                  ? (todayCompletion.overallScore != null
+                                      ? 'Completed today · Score ${todayCompletion.overallScore}'
+                                      : 'Completed today · Next topic in ${Formatters.timeUntilTomorrow()}')
+                                  : '${Formatters.minutesLabel(todayTopic.durationMinutes)} · New topic in ${Formatters.timeUntilTomorrow()}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: dailyTopicDone
+                                    ? AppColors.success
+                                    : colors.onSurfaceVariant,
+                                fontWeight: dailyTopicDone
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 17,
+                            color: colors.primary,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 20),
