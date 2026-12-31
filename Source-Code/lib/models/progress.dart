@@ -53,7 +53,7 @@ class PracticeSessionRecord {
         id: json['id'] as String,
         scenarioId: json['scenarioId'] as String,
         scenarioTitle: json['scenarioTitle'] as String,
-        categoryLabel: json['categoryLabel'] as String? ?? 'Everyday',
+        categoryLabel: json['categoryLabel'] as String? ?? 'Daily Life',
         overallScore: json['overallScore'] as int? ?? 0,
         clarityScore: json['clarityScore'] as int? ?? 0,
         empathyScore: json['empathyScore'] as int? ?? 0,

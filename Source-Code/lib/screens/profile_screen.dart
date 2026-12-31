@@ -7,13 +7,20 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/motion.dart';
 import '../widgets/section_header.dart';
+import 'achievements_screen.dart';
+import 'learning_history_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_setup_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, required this.controller});
+  const ProfileScreen({
+    super.key,
+    required this.controller,
+    this.onNavigateTab,
+  });
 
   final TalkoraController controller;
+  final ValueChanged<int>? onNavigateTab;
 
   void _openProfileEditor(BuildContext context) {
     Navigator.of(context).push(
@@ -399,7 +406,10 @@ class ProfileScreen extends StatelessWidget {
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => Navigator.of(context).push(
                           buildSmoothRoute<void>(
-                            NotificationsScreen(controller: controller),
+                            NotificationsScreen(
+                              controller: controller,
+                              onNavigateTab: onNavigateTab,
+                            ),
                           ),
                         ),
                       ),
@@ -423,6 +433,48 @@ class ProfileScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Column(
                     children: [
+                      ListTile(
+                        leading: Icon(
+                          Icons.emoji_events_outlined,
+                          color: isDark
+                              ? AppColors.accentGoldLight
+                              : AppColors.accentGold,
+                        ),
+                        title: const Text(
+                          'Achievements',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(
+                          '${controller.unlockedAchievementsCount} of ${controller.learningAchievements.length} badges unlocked',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.of(context).push(
+                          buildSmoothRoute<void>(
+                            AchievementsScreen(controller: controller),
+                          ),
+                        ),
+                      ),
+                      const Divider(indent: 16, endIndent: 16),
+                      ListTile(
+                        leading: Icon(
+                          Icons.history_edu_outlined,
+                          color: colors.primary,
+                        ),
+                        title: const Text(
+                          'Learning history & notes',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(
+                          '${controller.learningHistory.length} logged · ${controller.sortedConversationNotes.length} notes',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.of(context).push(
+                          buildSmoothRoute<void>(
+                            LearningHistoryScreen(controller: controller),
+                          ),
+                        ),
+                      ),
+                      const Divider(indent: 16, endIndent: 16),
                       ListTile(
                         leading: Icon(
                           Icons.waving_hand_outlined,

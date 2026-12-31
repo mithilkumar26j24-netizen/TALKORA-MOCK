@@ -1412,8 +1412,17 @@ class TalkoraController extends ChangeNotifier {
   }
 
   Future<void> resetProgress() async {
-    final currentTheme = _progress.themeMode;
-    _progress = TalkoraProgress(themeMode: currentTheme);
+    _progress = TalkoraProgress(
+      learnerName: _progress.learnerName,
+      dailyGoal: _progress.dailyGoal,
+      themeMode: _progress.themeMode,
+      hasSeenWelcome: _progress.hasSeenWelcome,
+      hasCompletedProfileSetup: _progress.hasCompletedProfileSetup,
+      learningLevel: _progress.learningLevel,
+      interests: List<String>.from(_progress.interests),
+      communicationGoals: List<String>.from(_progress.communicationGoals),
+      reminderPreferences: _progress.reminderPreferences,
+    );
     notifyListeners();
     await _storage.saveProgress(_progress);
   }

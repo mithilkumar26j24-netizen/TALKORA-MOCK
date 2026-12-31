@@ -57,7 +57,10 @@ class _TalkoraAppState extends State<TalkoraApp> {
           LessonsScreen(controller: _controller),
           PracticeScreen(controller: _controller),
           ProgressScreen(controller: _controller),
-          ProfileScreen(controller: _controller),
+          ProfileScreen(
+            controller: _controller,
+            onNavigateTab: (index) => setState(() => _selectedIndex = index),
+          ),
         ];
 
         return MaterialApp(

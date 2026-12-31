@@ -60,17 +60,8 @@ class CategoryDetailScreen extends StatelessWidget {
 
   void _openDailyTopic(BuildContext context, DailyConversationTopic topic) {
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    var topicDate = today;
-    for (var offset = 0; offset < controller.dailyTopics.length; offset++) {
-      final candidate = DateTime(today.year, today.month, today.day - offset);
-      if (controller.dailyTopicForDate(candidate).id == topic.id) {
-        topicDate = candidate;
-        break;
-      }
-    }
-    final isToday =
-        Formatters.dateKey(topicDate) == Formatters.dateKey(today);
+    final topicDate = controller.dateForDailyTopic(topic, referenceDate: now);
+    final isToday = Formatters.dateKey(topicDate) == Formatters.dateKey(now);
     Navigator.of(context).push(
       buildSmoothRoute<void>(
         DailyTopicScreen(
