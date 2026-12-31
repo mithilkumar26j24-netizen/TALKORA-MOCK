@@ -22,20 +22,36 @@ class PhraseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Container(
+    final accent = saved ? colors.primary : colors.outline;
+
+    return AnimatedContainer(
+      duration: AppDurations.fast,
+      curve: Curves.easeOutCubic,
       padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(14),
+        color: saved
+            ? colors.primary.withValues(alpha: 0.06)
+            : colors.surface,
+        borderRadius: BorderRadius.circular(AppRadii.md + 2),
         border: Border.all(
           color: saved
-              ? AppColors.primary.withValues(alpha: 0.4)
-              : colors.outlineVariant.withValues(alpha: 0.6),
+              ? colors.primary.withValues(alpha: 0.35)
+              : colors.outlineVariant,
         ),
+        boxShadow: AppShadows.soft(theme.brightness),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            width: 3,
+            height: subtitle != null && subtitle!.isNotEmpty ? 40 : 24,
+            margin: const EdgeInsets.only(right: 12, top: 2),
+            decoration: BoxDecoration(
+              color: accent,
+              borderRadius: AppRadii.pillRadius,
+            ),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,7 +60,7 @@ class PhraseCard extends StatelessWidget {
                   '"$phrase"',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                    height: 1.4,
+                    height: 1.42,
                   ),
                 ),
                 if (subtitle != null && subtitle!.isNotEmpty) ...[
@@ -63,7 +79,11 @@ class PhraseCard extends StatelessWidget {
             IconButton(
               onPressed: onCopy,
               tooltip: 'Copy phrase',
-              icon: const Icon(Icons.copy_rounded, size: 18),
+              icon: Icon(
+                Icons.copy_outlined,
+                size: 18,
+                color: colors.onSurfaceVariant,
+              ),
               visualDensity: VisualDensity.compact,
             ),
           if (onToggleSave != null)
@@ -73,7 +93,7 @@ class PhraseCard extends StatelessWidget {
               icon: Icon(
                 saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
                 size: 20,
-                color: saved ? AppColors.primary : colors.onSurfaceVariant,
+                color: saved ? colors.primary : colors.onSurfaceVariant,
               ),
               visualDensity: VisualDensity.compact,
             ),

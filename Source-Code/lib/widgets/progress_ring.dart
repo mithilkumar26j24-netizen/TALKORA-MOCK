@@ -5,8 +5,8 @@ class ProgressRing extends StatelessWidget {
     super.key,
     required this.progress,
     required this.label,
-    this.size = 76,
-    this.strokeWidth = 7,
+    this.size = 78,
+    this.strokeWidth = 6.5,
     this.color,
     this.sublabel,
   });
@@ -30,16 +30,23 @@ class ProgressRing extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          SizedBox(
-            width: size,
-            height: size,
-            child: CircularProgressIndicator(
-              value: clamped,
-              strokeWidth: strokeWidth,
-              strokeCap: StrokeCap.round,
-              backgroundColor: ringColor.withValues(alpha: 0.16),
-              valueColor: AlwaysStoppedAnimation<Color>(ringColor),
-            ),
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0, end: clamped),
+            duration: const Duration(milliseconds: 620),
+            curve: Curves.easeOutCubic,
+            builder: (_, animatedValue, _) {
+              return SizedBox(
+                width: size,
+                height: size,
+                child: CircularProgressIndicator(
+                  value: animatedValue,
+                  strokeWidth: strokeWidth,
+                  strokeCap: StrokeCap.round,
+                  backgroundColor: ringColor.withValues(alpha: 0.14),
+                  valueColor: AlwaysStoppedAnimation<Color>(ringColor),
+                ),
+              );
+            },
           ),
           Column(
             mainAxisSize: MainAxisSize.min,
@@ -49,14 +56,19 @@ class ProgressRing extends StatelessWidget {
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                   height: 1.05,
+                  letterSpacing: -0.3,
                 ),
               ),
               if (sublabel != null)
-                Text(
-                  sublabel!,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontSize: 10,
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Text(
+                    sublabel!,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
             ],

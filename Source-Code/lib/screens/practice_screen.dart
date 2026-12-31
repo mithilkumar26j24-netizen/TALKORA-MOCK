@@ -5,6 +5,7 @@ import '../providers/talkora_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/category_badge.dart';
+import '../widgets/motion.dart';
 import 'quick_drill_screen.dart';
 import 'roleplay_screen.dart';
 
@@ -18,12 +19,12 @@ class PracticeScreen extends StatefulWidget {
 }
 
 class _PracticeScreenState extends State<PracticeScreen> {
-  int _modeIndex = 0; // 0 = Roleplays, 1 = Quick Drills
+  int _modeIndex = 0;
 
   void _openScenario(RoleplayScenario scenario) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => RoleplayScreen(
+      buildSmoothRoute<void>(
+        RoleplayScreen(
           controller: widget.controller,
           scenario: scenario,
         ),
@@ -36,8 +37,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
         ? widget.controller.drills
         : widget.controller.drills.where((d) => d.type == type).toList();
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => QuickDrillScreen(
+      buildSmoothRoute<void>(
+        QuickDrillScreen(
           controller: widget.controller,
           title: type?.label ?? 'Mixed Quick Drills',
           drills: items,
@@ -56,7 +57,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -64,29 +65,29 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   'Interactive Practice',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
+                    letterSpacing: -0.4,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 5),
                 Text(
-                  'Rehearse real conversations or train sharp reflexes with instant feedback.',
+                  'Rehearse real moments or sharpen phrasing with instant feedback.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
                   child: SegmentedButton<int>(
                     segments: const [
                       ButtonSegment(
                         value: 0,
-                        icon: Icon(Icons.forum_outlined, size: 18),
+                        icon: Icon(Icons.forum_outlined, size: 17),
                         label: Text('Roleplays'),
                       ),
                       ButtonSegment(
                         value: 1,
-                        icon: Icon(Icons.bolt_outlined, size: 18),
+                        icon: Icon(Icons.bolt_outlined, size: 17),
                         label: Text('Quick Drills'),
                       ),
                     ],
@@ -99,9 +100,14 @@ class _PracticeScreenState extends State<PracticeScreen> {
             ),
           ),
           Expanded(
-            child: _modeIndex == 0
-                ? _buildRoleplays(context)
-                : _buildDrills(context),
+            child: AnimatedSwitcher(
+              duration: AppDurations.normal,
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              child: _modeIndex == 0
+                  ? _buildRoleplays(context)
+                  : _buildDrills(context),
+            ),
           ),
         ],
       ),
@@ -111,10 +117,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
   Widget _buildRoleplays(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final scenarios = widget.controller.scenarios;
 
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+      key: const ValueKey('roleplays'),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 30),
       itemCount: scenarios.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
@@ -128,102 +136,102 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 .map((e) => e.overallScore)
                 .reduce((a, b) => a > b ? a : b);
 
-        return Card(
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
+        return FadeSlideIn(
+          delay: Duration(milliseconds: (index * 35).clamp(0, 210)),
+          child: PressableCard(
             onTap: () => _openScenario(scenario),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      CategoryBadge(category: scenario.category, compact: true),
-                      const SizedBox(width: 8),
-                      Text(
-                        scenario.difficulty.label,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CategoryBadge(category: scenario.category, compact: true),
+                    const SizedBox(width: 8),
+                    Text(
+                      scenario.difficulty.label,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
                       ),
-                      const Spacer(),
-                      if (bestScore != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            'Best $bestScore',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
-                            ),
-                          ),
+                    ),
+                    const Spacer(),
+                    if (bestScore != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 3,
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    scenario.title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    scenario.subtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 14,
-                        backgroundColor:
-                            scenario.category.color.withValues(alpha: 0.16),
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: 0.12),
+                          borderRadius: AppRadii.pillRadius,
+                        ),
                         child: Text(
-                          scenario.partnerName[0],
+                          'Best $bestScore',
                           style: TextStyle(
-                            color: scenario.category.color,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 12,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: colors.primary,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          '${scenario.partnerName} · ${scenario.setting}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '+${scenario.xpReward} XP',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: AppColors.accentGold,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  scenario.title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  scenario.subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    height: 1.42,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 14,
+                      backgroundColor: scenario.category.color
+                          .withValues(alpha: isDark ? 0.22 : 0.12),
+                      child: Text(
+                        scenario.partnerName[0],
+                        style: TextStyle(
+                          color: scenario.category.color,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        '${scenario.partnerName} · ${scenario.setting}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '+${scenario.xpReward} XP',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: isDark
+                            ? AppColors.accentGoldLight
+                            : AppColors.accentGold,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         );
@@ -234,11 +242,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
   Widget _buildDrills(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final doneCount = widget.controller.completedDrillsCount;
     final totalCount = widget.controller.drills.length;
 
     const icons = {
-      DrillType.reframe: Icons.auto_fix_high_rounded,
+      DrillType.reframe: Icons.auto_fix_high_outlined,
       DrillType.fillerBuster: Icons.graphic_eq_rounded,
       DrillType.openQuestion: Icons.help_outline_rounded,
       DrillType.toneCheck: Icons.tune_rounded,
@@ -252,152 +261,153 @@ class _PracticeScreenState extends State<PracticeScreen> {
     };
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+      key: const ValueKey('drills'),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 30),
       children: [
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.secondary, Color(0xFFC4513A)],
-            ),
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '$doneCount/$totalCount DRILLS MASTERED',
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      '2-minute warm-up',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Run through all phrasing, tone, and listening challenges.',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.88),
-                        fontSize: 13,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    FilledButton.icon(
-                      onPressed: () => _openDrillSet(),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFFC4513A),
-                      ),
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text('Start mixed set'),
-                    ),
-                  ],
-                ),
+        FadeSlideIn(
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: isDark
+                    ? const [Color(0xFF9C4D3B), Color(0xFF6B3227)]
+                    : const [AppColors.secondary, AppColors.secondaryDeep],
               ),
-            ],
+              borderRadius: BorderRadius.circular(AppRadii.xxl - 4),
+              boxShadow: AppShadows.hero(AppColors.secondary, theme.brightness),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$doneCount/$totalCount DRILLS MASTERED',
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  '2-minute warm-up',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Practice phrasing, tone, and active listening reflexes in one quick set.',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.88),
+                    fontSize: 13.5,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () => _openDrillSet(),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppColors.secondaryDeep,
+                  ),
+                  icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                  label: const Text('Start mixed set'),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 16),
-        ...DrillType.values.map((type) {
+        ...List.generate(DrillType.values.length, (i) {
+          final type = DrillType.values[i];
           final group =
               widget.controller.drills.where((d) => d.type == type).toList();
           final mastered = group
               .where((d) => widget.controller.isDrillCompleted(d.id))
               .length;
           final accent = accents[type] ?? AppColors.primary;
-          final icon = icons[type] ?? Icons.bolt_rounded;
+          final icon = icons[type] ?? Icons.bolt_outlined;
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Card(
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
+            child: FadeSlideIn(
+              delay: Duration(milliseconds: 50 + (i * 40)),
+              child: PressableCard(
                 onTap: () => _openDrillSet(type: type),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: accent.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Icon(icon, color: accent),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: isDark ? 0.22 : 0.11),
+                        borderRadius: BorderRadius.circular(AppRadii.md),
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              type.label,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
+                      child: Icon(icon, color: accent, size: 21),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            type.label,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              type.description,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            type.description,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
                             ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: LinearProgressIndicator(
-                                    value: group.isEmpty
-                                        ? 0
-                                        : mastered / group.length,
-                                    borderRadius: BorderRadius.circular(999),
-                                    minHeight: 5,
-                                    backgroundColor:
-                                        accent.withValues(alpha: 0.15),
-                                    valueColor:
-                                        AlwaysStoppedAnimation<Color>(accent),
-                                  ),
+                          ),
+                          const SizedBox(height: 9),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: SmoothProgressBar(
+                                  value: group.isEmpty
+                                      ? 0
+                                      : mastered / group.length,
+                                  color: accent,
+                                  height: 5,
                                 ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  '$mastered/${group.length}',
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: accent,
-                                  ),
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                '$mastered/${group.length}',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: accent,
                                 ),
-                              ],
-                            ),
-                          ],
-                        ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.chevron_right_rounded),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ],
                 ),
               ),
             ),
           );
         }),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(
-          'Tip: Saying your chosen line aloud helps lock natural rhythm into memory (${Formatters.minutesLabel(1)} habit).',
+          'Tip: Say your chosen line aloud once to build natural rhythm (${Formatters.minutesLabel(1)} habit).',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(
             color: colors.onSurfaceVariant,

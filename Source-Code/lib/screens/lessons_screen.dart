@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/category_badge.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/motion.dart';
 import 'lesson_detail_screen.dart';
 
 class LessonsScreen extends StatefulWidget {
@@ -49,8 +50,8 @@ class _LessonsScreenState extends State<LessonsScreen> {
 
   void _openLesson(Lesson lesson) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => LessonDetailScreen(
+      buildSmoothRoute<void>(
+        LessonDetailScreen(
           controller: widget.controller,
           lesson: lesson,
         ),
@@ -62,6 +63,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final lessons = _filteredLessons;
     final total = widget.controller.lessons.length;
     final done = widget.controller.completedLessonsCount;
@@ -70,7 +72,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -81,7 +83,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
                         'Guided Lessons',
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3,
+                          letterSpacing: -0.4,
                         ),
                       ),
                     ),
@@ -98,20 +100,24 @@ class _LessonsScreenState extends State<LessonsScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 5),
                 Text(
-                  '$done of $total completed · Bite-sized frameworks with real phrasing examples',
+                  '$done of $total completed · Bite-sized frameworks & phrasing shifts',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 TextField(
                   controller: _searchController,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    hintText: 'Search topics, e.g. feedback, small talk, calm...',
-                    prefixIcon: const Icon(Icons.search_rounded),
+                    hintText: 'Search topics like feedback, small talk, calm...',
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      size: 20,
+                      color: colors.onSurfaceVariant,
+                    ),
                     suffixIcon: _searchController.text.isEmpty
                         ? null
                         : IconButton(
@@ -119,7 +125,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
                               _searchController.clear();
                               setState(() {});
                             },
-                            icon: const Icon(Icons.close_rounded),
+                            icon: const Icon(Icons.close_rounded, size: 18),
                           ),
                   ),
                 ),
@@ -177,143 +183,146 @@ class _LessonsScreenState extends State<LessonsScreen> {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
                     itemCount: lessons.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final lesson = lessons[index];
-                      final completed = widget.controller.isLessonCompleted(lesson.id);
+                      final completed =
+                          widget.controller.isLessonCompleted(lesson.id);
                       final bookmarked =
                           widget.controller.isLessonBookmarked(lesson.id);
 
-                      return Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
+                      return FadeSlideIn(
+                        delay: Duration(milliseconds: (index * 35).clamp(0, 210)),
+                        child: PressableCard(
                           onTap: () => _openLesson(lesson),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    CategoryBadge(
-                                      category: lesson.category,
-                                      compact: true,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  CategoryBadge(
+                                    category: lesson.category,
+                                    compact: true,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    lesson.difficulty.label,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: colors.onSurfaceVariant,
+                                      fontWeight: FontWeight.w500,
                                     ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      lesson.difficulty.label,
-                                      style: theme.textTheme.labelSmall?.copyWith(
-                                        color: colors.onSurfaceVariant,
-                                        fontWeight: FontWeight.w600,
+                                  ),
+                                  const Spacer(),
+                                  if (completed)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
                                       ),
-                                    ),
-                                    const Spacer(),
-                                    if (completed)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.success
-                                              .withValues(alpha: 0.14),
-                                          borderRadius: BorderRadius.circular(999),
-                                        ),
-                                        child: const Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              Icons.check_circle_rounded,
-                                              size: 13,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.success
+                                            .withValues(alpha: isDark ? 0.2 : 0.11),
+                                        borderRadius: AppRadii.pillRadius,
+                                      ),
+                                      child: const Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.check_circle_outline_rounded,
+                                            size: 13,
+                                            color: AppColors.success,
+                                          ),
+                                          SizedBox(width: 4),
+                                          Text(
+                                            'Done',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
                                               color: AppColors.success,
                                             ),
-                                            SizedBox(width: 4),
-                                            Text(
-                                              'Done',
-                                              style: TextStyle(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w700,
-                                                color: AppColors.success,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
+                                          ),
+                                        ],
                                       ),
-                                    IconButton(
-                                      onPressed: () => widget.controller
-                                          .toggleLessonBookmark(lesson.id),
-                                      icon: Icon(
-                                        bookmarked
-                                            ? Icons.bookmark_rounded
-                                            : Icons.bookmark_border_rounded,
-                                        color: bookmarked
-                                            ? AppColors.primary
-                                            : colors.onSurfaceVariant,
-                                      ),
-                                      tooltip: bookmarked
-                                          ? 'Remove bookmark'
-                                          : 'Bookmark lesson',
-                                      visualDensity: VisualDensity.compact,
                                     ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  lesson.title,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
+                                  IconButton(
+                                    onPressed: () => widget.controller
+                                        .toggleLessonBookmark(lesson.id),
+                                    icon: Icon(
+                                      bookmarked
+                                          ? Icons.bookmark_rounded
+                                          : Icons.bookmark_border_rounded,
+                                      size: 20,
+                                      color: bookmarked
+                                          ? colors.primary
+                                          : colors.onSurfaceVariant,
+                                    ),
+                                    tooltip: bookmarked
+                                        ? 'Remove bookmark'
+                                        : 'Bookmark lesson',
+                                    visualDensity: VisualDensity.compact,
                                   ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                lesson.title,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
                                 ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  lesson.subtitle,
-                                  style: theme.textTheme.bodySmall?.copyWith(
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                lesson.subtitle,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                  height: 1.42,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.schedule_outlined,
+                                    size: 14,
                                     color: colors.onSurfaceVariant,
-                                    height: 1.4,
                                   ),
-                                ),
-                                const SizedBox(height: 12),
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.schedule_rounded,
-                                      size: 14,
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    Formatters.minutesLabel(
+                                      lesson.durationMinutes,
+                                    ),
+                                    style: theme.textTheme.labelSmall?.copyWith(
                                       color: colors.onSurfaceVariant,
                                     ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      Formatters.minutesLabel(lesson.durationMinutes),
-                                      style: theme.textTheme.labelSmall?.copyWith(
-                                        color: colors.onSurfaceVariant,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 14),
-                                    Icon(
-                                      Icons.layers_outlined,
-                                      size: 14,
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Icon(
+                                    Icons.layers_outlined,
+                                    size: 14,
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '${lesson.steps.length} steps + check',
+                                    style: theme.textTheme.labelSmall?.copyWith(
                                       color: colors.onSurfaceVariant,
                                     ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      '${lesson.steps.length} steps + check',
-                                      style: theme.textTheme.labelSmall?.copyWith(
-                                        color: colors.onSurfaceVariant,
-                                      ),
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    '+${lesson.xpReward} XP',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: isDark
+                                          ? AppColors.accentGoldLight
+                                          : AppColors.accentGold,
+                                      fontWeight: FontWeight.w700,
                                     ),
-                                    const Spacer(),
-                                    Text(
-                                      '+${lesson.xpReward} XP',
-                                      style: theme.textTheme.labelSmall?.copyWith(
-                                        color: AppColors.accentGold,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
                       );
