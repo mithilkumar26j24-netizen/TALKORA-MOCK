@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:talkora/app.dart';
 import 'package:talkora/providers/talkora_controller.dart';
@@ -41,11 +42,47 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('Signed-in user can switch across main navigation tabs',
+  testWidgets('Profile setup saves name, level, interests, and goals',
       (tester) async {
     final controller = TalkoraController();
     await controller.load();
     await controller.continueAsGuest();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Personalize Talkora'), findsOneWidget);
+    expect(find.text('Choose your learning level'), findsOneWidget);
+    expect(find.text('Pick your interests'), findsOneWidget);
+    expect(find.text('Set your communication goals'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), 'Maya');
+    await tester.ensureVisible(find.text('Intermediate'));
+    await tester.tap(find.text('Intermediate'));
+    await tester.ensureVisible(find.text('Small Talk'));
+    await tester.tap(find.text('Small Talk'));
+    await tester.ensureVisible(find.text('Speak more clearly and concisely'));
+    await tester.tap(find.text('Speak more clearly and concisely'));
+    await tester.tap(find.text('Continue to Talkora'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lessons'), findsOneWidget);
+    expect(controller.progress.learnerName, 'Maya');
+    expect(controller.progress.interests, contains('Small Talk'));
+    expect(
+      controller.progress.communicationGoals,
+      contains('Speak more clearly and concisely'),
+    );
+
+    controller.dispose();
+  });
+
+  testWidgets('User with completed profile navigates across main tabs',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
 
     await tester.pumpWidget(TalkoraApp(controller: controller));
     await tester.pumpAndSettle();
@@ -60,6 +97,7 @@ void main() {
 
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
+    expect(find.text('Your learning focus'), findsOneWidget);
     expect(find.text('Skill mastery'), findsOneWidget);
 
     controller.dispose();

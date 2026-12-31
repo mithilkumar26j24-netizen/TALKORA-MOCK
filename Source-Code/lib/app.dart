@@ -6,6 +6,7 @@ import 'screens/home_screen.dart';
 import 'screens/lessons_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/practice_screen.dart';
+import 'screens/profile_setup_screen.dart';
 import 'screens/progress_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
@@ -89,7 +90,12 @@ class _TalkoraAppState extends State<TalkoraApp> {
                             key: const ValueKey('login'),
                             controller: _controller,
                           )
-                        : Builder(
+                        : !_controller.progress.hasCompletedProfileSetup
+                            ? ProfileSetupScreen(
+                                key: const ValueKey('profile_setup'),
+                                controller: _controller,
+                              )
+                            : Builder(
                             key: const ValueKey('shell'),
                             builder: (ctx) {
                               final borderColor =

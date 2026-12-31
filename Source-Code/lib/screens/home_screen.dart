@@ -85,7 +85,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Hello, ${progress.learnerName} · ${Formatters.levelTitle(progress.level)}',
+                        'Hello, ${progress.learnerName} · ${progress.learningLevel.label} · ${Formatters.levelTitle(progress.level)}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                           fontSize: 13,

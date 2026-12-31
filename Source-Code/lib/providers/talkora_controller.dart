@@ -49,6 +49,13 @@ class TalkoraController extends ChangeNotifier {
   int get practiceSessionsCount => _progress.sessionHistory.length;
 
   Lesson? get nextRecommendedLesson {
+    // Prefer an uncompleted lesson matching the learner's chosen level first.
+    for (final lesson in kLessons) {
+      if (!_progress.completedLessonIds.contains(lesson.id) &&
+          lesson.difficulty == _progress.learningLevel) {
+        return lesson;
+      }
+    }
     for (final lesson in kLessons) {
       if (!_progress.completedLessonIds.contains(lesson.id)) {
         return lesson;
@@ -180,6 +187,30 @@ class TalkoraController extends ChangeNotifier {
   Future<void> completeWelcome() async {
     if (_progress.hasSeenWelcome) return;
     _progress = _progress.copyWith(hasSeenWelcome: true);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> saveProfile({
+    required String name,
+    required LessonDifficulty learningLevel,
+    required List<String> interests,
+    required List<String> communicationGoals,
+  }) async {
+    final cleanedName = name.trim();
+    _progress = _progress.copyWith(
+      learnerName: cleanedName.isEmpty ? _progress.learnerName : cleanedName,
+      learningLevel: learningLevel,
+      interests: List<String>.from(interests),
+      communicationGoals: List<String>.from(communicationGoals),
+      hasCompletedProfileSetup: true,
+    );
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> skipProfileSetup() async {
+    _progress = _progress.copyWith(hasCompletedProfileSetup: true);
     notifyListeners();
     await _storage.saveProgress(_progress);
   }

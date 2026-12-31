@@ -11,6 +11,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/metric_tile.dart';
 import '../widgets/motion.dart';
 import '../widgets/section_header.dart';
+import 'profile_setup_screen.dart';
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key, required this.controller});
@@ -111,38 +112,15 @@ class ProgressScreen extends StatelessWidget {
     contextCtrl.dispose();
   }
 
-  Future<void> _showEditNameDialog(BuildContext context) async {
-    final nameCtrl = TextEditingController(text: controller.progress.learnerName);
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Your name'),
-        content: TextField(
-          controller: nameCtrl,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(
-            labelText: 'Display name',
-            hintText: 'How should Talkora greet you?',
-          ),
+  void _openProfileEditor(BuildContext context) {
+    Navigator.of(context).push(
+      buildSmoothRoute<void>(
+        ProfileSetupScreen(
+          controller: controller,
+          isEditing: true,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              await controller.setLearnerName(nameCtrl.text);
-              if (dialogContext.mounted) {
-                Navigator.of(dialogContext).pop();
-              }
-            },
-            child: const Text('Save'),
-          ),
-        ],
       ),
     );
-    nameCtrl.dispose();
   }
 
   Future<void> _confirmReset(BuildContext context) async {
@@ -234,9 +212,9 @@ class ProgressScreen extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  onPressed: () => _showEditNameDialog(context),
+                  onPressed: () => _openProfileEditor(context),
                   icon: const Icon(Icons.edit_outlined, size: 20),
-                  tooltip: 'Edit name',
+                  tooltip: 'Edit profile',
                 ),
               ],
             ),
@@ -277,6 +255,101 @@ class ProgressScreen extends StatelessWidget {
                         : AppColors.secondary,
                   ),
                 ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 26),
+
+          SectionHeader(
+            title: 'Your learning focus',
+            subtitle: '${progress.learningLevel.label} level',
+            actionLabel: 'Edit',
+            onAction: () => _openProfileEditor(context),
+          ),
+          const SizedBox(height: 12),
+          PressableCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (progress.interests.isEmpty &&
+                    progress.communicationGoals.isEmpty)
+                  Text(
+                    'Add your interests and communication goals to personalize your Talkora path.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      height: 1.45,
+                    ),
+                  )
+                else ...[
+                  if (progress.interests.isNotEmpty) ...[
+                    Text(
+                      'Interests',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: progress.interests.map((interest) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.primary.withValues(alpha: 0.1),
+                            borderRadius: AppRadii.pillRadius,
+                          ),
+                          child: Text(
+                            interest,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                  if (progress.interests.isNotEmpty &&
+                      progress.communicationGoals.isNotEmpty)
+                    const SizedBox(height: 14),
+                  if (progress.communicationGoals.isNotEmpty) ...[
+                    Text(
+                      'Communication goals',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ...progress.communicationGoals.map(
+                      (goal) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.check_circle_outline_rounded,
+                              size: 16,
+                              color: colors.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                goal,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurface,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ],
             ),
           ),

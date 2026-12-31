@@ -76,6 +76,10 @@ class TalkoraProgress {
     this.sessionHistory = const [],
     this.themeMode = ThemeMode.system,
     this.hasSeenWelcome = false,
+    this.hasCompletedProfileSetup = false,
+    this.learningLevel = LessonDifficulty.beginner,
+    this.interests = const [],
+    this.communicationGoals = const [],
   });
 
   final String learnerName;
@@ -92,6 +96,10 @@ class TalkoraProgress {
   final List<PracticeSessionRecord> sessionHistory;
   final ThemeMode themeMode;
   final bool hasSeenWelcome;
+  final bool hasCompletedProfileSetup;
+  final LessonDifficulty learningLevel;
+  final List<String> interests;
+  final List<String> communicationGoals;
 
   int get level => (xp ~/ 200) + 1;
   int get xpInCurrentLevel => xp % 200;
@@ -120,6 +128,10 @@ class TalkoraProgress {
     List<PracticeSessionRecord>? sessionHistory,
     ThemeMode? themeMode,
     bool? hasSeenWelcome,
+    bool? hasCompletedProfileSetup,
+    LessonDifficulty? learningLevel,
+    List<String>? interests,
+    List<String>? communicationGoals,
   }) {
     return TalkoraProgress(
       learnerName: learnerName ?? this.learnerName,
@@ -137,6 +149,11 @@ class TalkoraProgress {
       sessionHistory: sessionHistory ?? this.sessionHistory,
       themeMode: themeMode ?? this.themeMode,
       hasSeenWelcome: hasSeenWelcome ?? this.hasSeenWelcome,
+      hasCompletedProfileSetup:
+          hasCompletedProfileSetup ?? this.hasCompletedProfileSetup,
+      learningLevel: learningLevel ?? this.learningLevel,
+      interests: interests ?? this.interests,
+      communicationGoals: communicationGoals ?? this.communicationGoals,
     );
   }
 
@@ -155,6 +172,10 @@ class TalkoraProgress {
         'sessionHistory': sessionHistory.map((e) => e.toJson()).toList(),
         'themeMode': themeMode.name,
         'hasSeenWelcome': hasSeenWelcome,
+        'hasCompletedProfileSetup': hasCompletedProfileSetup,
+        'learningLevel': learningLevel.name,
+        'interests': interests,
+        'communicationGoals': communicationGoals,
       };
 
   factory TalkoraProgress.fromJson(Map<String, dynamic> json) {
@@ -162,6 +183,12 @@ class TalkoraProgress {
     final themeMode = ThemeMode.values.firstWhere(
       (mode) => mode.name == modeName,
       orElse: () => ThemeMode.system,
+    );
+
+    final levelName = json['learningLevel'] as String?;
+    final learningLevel = LessonDifficulty.values.firstWhere(
+      (level) => level.name == levelName,
+      orElse: () => LessonDifficulty.beginner,
     );
 
     final rawPhrases = json['savedPhrases'] as List<dynamic>? ?? const [];
@@ -197,6 +224,16 @@ class TalkoraProgress {
           .toList(),
       themeMode: themeMode,
       hasSeenWelcome: json['hasSeenWelcome'] as bool? ?? false,
+      hasCompletedProfileSetup:
+          json['hasCompletedProfileSetup'] as bool? ?? false,
+      learningLevel: learningLevel,
+      interests: (json['interests'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(),
+      communicationGoals:
+          (json['communicationGoals'] as List<dynamic>? ?? const [])
+              .map((e) => e.toString())
+              .toList(),
     );
   }
 }
