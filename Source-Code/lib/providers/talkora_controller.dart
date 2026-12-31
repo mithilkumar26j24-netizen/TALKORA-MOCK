@@ -1,0 +1,256 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/constants.dart';
+import '../data/lessons_data.dart';
+import '../data/scenarios_data.dart';
+import '../models/lesson.dart';
+import '../models/progress.dart';
+import '../models/scenario.dart';
+import '../services/storage_service.dart';
+import '../utils/formatters.dart';
+
+class TalkoraController extends ChangeNotifier {
+  TalkoraController({StorageService? storageService})
+      : _storage = storageService ?? StorageService();
+
+  final StorageService _storage;
+
+  TalkoraProgress _progress = const TalkoraProgress();
+  bool _loaded = false;
+
+  TalkoraProgress get progress => _progress;
+  bool get isLoaded => _loaded;
+  List<Lesson> get lessons => kLessons;
+  List<RoleplayScenario> get scenarios => kScenarios;
+  List<DrillItem> get drills => kDrills;
+
+  int get dailyActivitiesToday {
+    final todayKey = Formatters.dateKey(DateTime.now());
+    if (_progress.dailyActivityDateKey != todayKey) return 0;
+    return _progress.dailyActivitiesCompleted;
+  }
+
+  double get dailyGoalRatio {
+    if (_progress.dailyGoal <= 0) return 0;
+    return (dailyActivitiesToday / _progress.dailyGoal).clamp(0.0, 1.0);
+  }
+
+  int get completedLessonsCount => _progress.completedLessonIds.length;
+  int get completedDrillsCount => _progress.completedDrillIds.length;
+  int get practiceSessionsCount => _progress.sessionHistory.length;
+
+  Lesson? get nextRecommendedLesson {
+    for (final lesson in kLessons) {
+      if (!_progress.completedLessonIds.contains(lesson.id)) {
+        return lesson;
+      }
+    }
+    return kLessons.isNotEmpty ? kLessons.first : null;
+  }
+
+  bool isLessonCompleted(String lessonId) =>
+      _progress.completedLessonIds.contains(lessonId);
+
+  bool isLessonBookmarked(String lessonId) =>
+      _progress.bookmarkedLessonIds.contains(lessonId);
+
+  bool isDrillCompleted(String drillId) =>
+      _progress.completedDrillIds.contains(drillId);
+
+  bool isPhraseSaved(String phraseText) {
+    final normalized = phraseText.trim().toLowerCase();
+    return _progress.savedPhrases
+        .any((p) => p.phrase.trim().toLowerCase() == normalized);
+  }
+
+  double categoryMastery(LessonCategory category) {
+    final catLessons =
+        kLessons.where((lesson) => lesson.category == category).toList();
+    if (catLessons.isEmpty) return 0;
+    final done = catLessons
+        .where((lesson) => _progress.completedLessonIds.contains(lesson.id))
+        .length;
+    final catSessions = _progress.sessionHistory
+        .where((s) => s.categoryLabel == category.label)
+        .length;
+    final raw = (done + (catSessions * 0.5)) / (catLessons.length + 1);
+    return raw.clamp(0.0, 1.0);
+  }
+
+  Future<void> load() async {
+    _progress = await _storage.loadProgress();
+    _loaded = true;
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    _progress = _progress.copyWith(themeMode: mode);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> setDailyGoal(int goal) async {
+    _progress = _progress.copyWith(dailyGoal: goal);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> setLearnerName(String name) async {
+    final cleaned = name.trim();
+    if (cleaned.isEmpty) return;
+    _progress = _progress.copyWith(learnerName: cleaned);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> toggleLessonBookmark(String lessonId) async {
+    final updated = List<String>.from(_progress.bookmarkedLessonIds);
+    if (updated.contains(lessonId)) {
+      updated.remove(lessonId);
+    } else {
+      updated.add(lessonId);
+    }
+    _progress = _progress.copyWith(bookmarkedLessonIds: updated);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<bool> completeLesson(Lesson lesson) async {
+    final alreadyCompleted = _progress.completedLessonIds.contains(lesson.id);
+    final updatedLessons = List<String>.from(_progress.completedLessonIds);
+    if (!alreadyCompleted) {
+      updatedLessons.add(lesson.id);
+    }
+    final xpGain = alreadyCompleted ? 10 : lesson.xpReward;
+    _progress = _applyActivity(
+      _progress.copyWith(
+        completedLessonIds: updatedLessons,
+        xp: _progress.xp + xpGain,
+      ),
+    );
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+    return !alreadyCompleted;
+  }
+
+  Future<bool> completeDrill(DrillItem drill, {required bool correct}) async {
+    final alreadyDone = _progress.completedDrillIds.contains(drill.id);
+    final updatedDrills = List<String>.from(_progress.completedDrillIds);
+    if (correct && !alreadyDone) {
+      updatedDrills.add(drill.id);
+    }
+    final xpGain = correct
+        ? (alreadyDone ? 5 : AppConstants.xpPerDrill)
+        : 3;
+    _progress = _applyActivity(
+      _progress.copyWith(
+        completedDrillIds: updatedDrills,
+        xp: _progress.xp + xpGain,
+      ),
+    );
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+    return correct && !alreadyDone;
+  }
+
+  Future<void> recordPracticeSession(PracticeSessionRecord record) async {
+    final updatedHistory = [record, ..._progress.sessionHistory];
+    final capped = updatedHistory.take(40).toList();
+    _progress = _applyActivity(
+      _progress.copyWith(
+        sessionHistory: capped,
+        xp: _progress.xp + AppConstants.xpPerRoleplay,
+      ),
+    );
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> toggleSavedPhrase({
+    required String phrase,
+    required String context,
+    required String category,
+  }) async {
+    final normalized = phrase.trim().toLowerCase();
+    final updated = List<PhraseEntry>.from(_progress.savedPhrases);
+    final existingIndex = updated
+        .indexWhere((item) => item.phrase.trim().toLowerCase() == normalized);
+    if (existingIndex >= 0) {
+      updated.removeAt(existingIndex);
+    } else {
+      updated.insert(
+        0,
+        PhraseEntry(
+          id: 'phrase_${DateTime.now().microsecondsSinceEpoch}',
+          phrase: phrase.trim(),
+          context: context,
+          category: category,
+        ),
+      );
+    }
+    _progress = _progress.copyWith(savedPhrases: updated);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> addCustomPhrase({
+    required String phrase,
+    required String context,
+    required String category,
+  }) async {
+    final cleaned = phrase.trim();
+    if (cleaned.isEmpty) return;
+    final entry = PhraseEntry(
+      id: 'custom_${DateTime.now().microsecondsSinceEpoch}',
+      phrase: cleaned,
+      context: context.trim().isEmpty ? 'Personal phrase' : context.trim(),
+      category: category,
+      isCustom: true,
+    );
+    final updated = [entry, ..._progress.savedPhrases];
+    _progress = _progress.copyWith(savedPhrases: updated);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> removePhrase(String phraseId) async {
+    final updated =
+        _progress.savedPhrases.where((item) => item.id != phraseId).toList();
+    _progress = _progress.copyWith(savedPhrases: updated);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> resetProgress() async {
+    final currentTheme = _progress.themeMode;
+    _progress = TalkoraProgress(themeMode: currentTheme);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  TalkoraProgress _applyActivity(TalkoraProgress base) {
+    final now = DateTime.now();
+    final todayKey = Formatters.dateKey(now);
+    final yesterdayKey = Formatters.dateKey(now.subtract(const Duration(days: 1)));
+
+    int streak = base.streakDays;
+    if (base.lastActiveDateKey == todayKey) {
+      streak = streak == 0 ? 1 : streak;
+    } else if (base.lastActiveDateKey == yesterdayKey) {
+      streak += 1;
+    } else {
+      streak = 1;
+    }
+
+    final dailyCount = base.dailyActivityDateKey == todayKey
+        ? base.dailyActivitiesCompleted + 1
+        : 1;
+
+    return base.copyWith(
+      streakDays: streak,
+      lastActiveDateKey: todayKey,
+      dailyActivitiesCompleted: dailyCount,
+      dailyActivityDateKey: todayKey,
+    );
+  }
+}

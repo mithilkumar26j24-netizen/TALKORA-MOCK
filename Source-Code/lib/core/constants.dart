@@ -1,0 +1,14 @@
+abstract final class AppConstants {
+  static const String appName = 'Talkora';
+  static const String appTagline = 'Speak clearly. Connect naturally.';
+
+  static const String storageProgressKey = 'talkora_progress_v1';
+
+  static const int xpPerLesson = 50;
+  static const int xpPerRoleplay = 60;
+  static const int xpPerDrill = 15;
+  static const int xpPerLevel = 200;
+
+  static const List<int> dailyGoalOptions = [1, 2, 3, 5];
+  static const int defaultDailyGoal = 2;
+}

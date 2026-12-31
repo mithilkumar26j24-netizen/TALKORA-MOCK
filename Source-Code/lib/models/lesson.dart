@@ -1,0 +1,127 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_theme.dart';
+
+enum LessonCategory {
+  everyday('Everyday', Icons.coffee_outlined, AppColors.primary),
+  workplace('Workplace', Icons.work_outline, AppColors.accentBlue),
+  listening('Active Listening', Icons.hearing_outlined, AppColors.accentPlum),
+  empathy('Conflict & Empathy', Icons.volunteer_activism_outlined, AppColors.secondary),
+  speaking('Public Speaking', Icons.record_voice_over_outlined, AppColors.accentGold);
+
+  const LessonCategory(this.label, this.icon, this.color);
+
+  final String label;
+  final IconData icon;
+  final Color color;
+}
+
+enum LessonDifficulty {
+  beginner('Beginner'),
+  intermediate('Intermediate'),
+  advanced('Advanced');
+
+  const LessonDifficulty(this.label);
+
+  final String label;
+}
+
+class PhraseComparison {
+  const PhraseComparison({
+    required this.insteadOf,
+    required this.trySaying,
+    required this.whyItWorks,
+  });
+
+  final String insteadOf;
+  final String trySaying;
+  final String whyItWorks;
+}
+
+class LessonCheckQuestion {
+  const LessonCheckQuestion({
+    required this.prompt,
+    required this.options,
+    required this.correctIndex,
+    required this.explanation,
+  });
+
+  final String prompt;
+  final List<String> options;
+  final int correctIndex;
+  final String explanation;
+}
+
+class LessonStep {
+  const LessonStep({
+    required this.title,
+    required this.body,
+    required this.takeaway,
+    this.comparison,
+    this.keyPhrases = const [],
+  });
+
+  final String title;
+  final String body;
+  final String takeaway;
+  final PhraseComparison? comparison;
+  final List<String> keyPhrases;
+}
+
+class Lesson {
+  const Lesson({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.category,
+    required this.difficulty,
+    required this.durationMinutes,
+    required this.summary,
+    required this.steps,
+    required this.checkQuestion,
+    required this.xpReward,
+  });
+
+  final String id;
+  final String title;
+  final String subtitle;
+  final LessonCategory category;
+  final LessonDifficulty difficulty;
+  final int durationMinutes;
+  final String summary;
+  final List<LessonStep> steps;
+  final LessonCheckQuestion checkQuestion;
+  final int xpReward;
+}
+
+class PhraseEntry {
+  const PhraseEntry({
+    required this.id,
+    required this.phrase,
+    required this.context,
+    required this.category,
+    this.isCustom = false,
+  });
+
+  final String id;
+  final String phrase;
+  final String context;
+  final String category;
+  final bool isCustom;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'phrase': phrase,
+        'context': context,
+        'category': category,
+        'isCustom': isCustom,
+      };
+
+  factory PhraseEntry.fromJson(Map<String, dynamic> json) => PhraseEntry(
+        id: json['id'] as String,
+        phrase: json['phrase'] as String,
+        context: json['context'] as String? ?? '',
+        category: json['category'] as String? ?? 'Everyday',
+        isCustom: json['isCustom'] as bool? ?? false,
+      );
+}

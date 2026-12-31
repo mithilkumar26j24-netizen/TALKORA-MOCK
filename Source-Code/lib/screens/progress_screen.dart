@@ -1,0 +1,531 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/constants.dart';
+import '../models/lesson.dart';
+import '../providers/talkora_controller.dart';
+import '../theme/app_theme.dart';
+import '../utils/formatters.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/metric_tile.dart';
+import '../widgets/section_header.dart';
+
+class ProgressScreen extends StatelessWidget {
+  const ProgressScreen({super.key, required this.controller});
+
+  final TalkoraController controller;
+
+  Future<void> _copyPhrase(BuildContext context, String text) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Copied phrase to clipboard'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Future<void> _showAddPhraseDialog(BuildContext context) async {
+    final phraseCtrl = TextEditingController();
+    final contextCtrl = TextEditingController();
+    LessonCategory selectedCategory = LessonCategory.everyday;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (ctx, setState) {
+            return AlertDialog(
+              title: const Text('Add custom phrase'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: phraseCtrl,
+                      maxLines: 2,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: const InputDecoration(
+                        labelText: 'Phrase',
+                        hintText: 'e.g. Thanks for walking me through that.',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: contextCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'When to use it',
+                        hintText: 'e.g. After a meeting update',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<LessonCategory>(
+                      initialValue: selectedCategory,
+                      decoration: const InputDecoration(labelText: 'Category'),
+                      items: LessonCategory.values
+                          .map(
+                            (cat) => DropdownMenuItem(
+                              value: cat,
+                              child: Text(cat.label),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => selectedCategory = value);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () async {
+                    if (phraseCtrl.text.trim().isEmpty) return;
+                    await controller.addCustomPhrase(
+                      phrase: phraseCtrl.text,
+                      context: contextCtrl.text,
+                      category: selectedCategory.label,
+                    );
+                    if (dialogContext.mounted) {
+                      Navigator.of(dialogContext).pop();
+                    }
+                  },
+                  child: const Text('Save'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    phraseCtrl.dispose();
+    contextCtrl.dispose();
+  }
+
+  Future<void> _showEditNameDialog(BuildContext context) async {
+    final nameCtrl = TextEditingController(text: controller.progress.learnerName);
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Your name'),
+        content: TextField(
+          controller: nameCtrl,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+            labelText: 'Display name',
+            hintText: 'How should Talkora greet you?',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              await controller.setLearnerName(nameCtrl.text);
+              if (dialogContext.mounted) {
+                Navigator.of(dialogContext).pop();
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    nameCtrl.dispose();
+  }
+
+  Future<void> _confirmReset(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset progress?'),
+        content: const Text(
+          'This clears your completed lessons, practice history, streak, XP, and saved phrases on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await controller.resetProgress();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final progress = controller.progress;
+    final avgScore = progress.averageSessionScore.round();
+
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 26,
+                backgroundColor: AppColors.primary.withValues(alpha: 0.14),
+                child: Text(
+                  progress.learnerName.isNotEmpty
+                      ? progress.learnerName[0].toUpperCase()
+                      : 'L',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      progress.learnerName,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    Text(
+                      'Level ${progress.level} · ${Formatters.levelTitle(progress.level)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: () => _showEditNameDialog(context),
+                icon: const Icon(Icons.edit_outlined),
+                tooltip: 'Edit name',
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: MetricTile(
+                  icon: Icons.local_fire_department_rounded,
+                  label: 'Streak',
+                  value: '${progress.streakDays}d',
+                  accent: AppColors.accentGold,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: MetricTile(
+                  icon: Icons.insights_rounded,
+                  label: 'Avg score',
+                  value: progress.sessionHistory.isEmpty ? '—' : '$avgScore',
+                  accent: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: MetricTile(
+                  icon: Icons.bookmark_rounded,
+                  label: 'Phrases',
+                  value: '${progress.savedPhrases.length}',
+                  accent: AppColors.secondary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          const SectionHeader(
+            title: 'Skill mastery',
+            subtitle: 'Grows as you finish lessons and roleplays',
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: LessonCategory.values.map((category) {
+                  final ratio = controller.categoryMastery(category);
+                  final pct = (ratio * 100).round();
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      bottom: category == LessonCategory.values.last ? 0 : 14,
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Icon(category.icon, size: 17, color: category.color),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                category.label,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '$pct%',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: category.color,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        LinearProgressIndicator(
+                          value: ratio,
+                          minHeight: 7,
+                          borderRadius: BorderRadius.circular(999),
+                          backgroundColor: category.color.withValues(alpha: 0.14),
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(category.color),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          SectionHeader(
+            title: 'Saved phrasebook',
+            subtitle: 'Your go-to lines for real conversations',
+            actionLabel: 'Add phrase',
+            onAction: () => _showAddPhraseDialog(context),
+          ),
+          const SizedBox(height: 12),
+          if (progress.savedPhrases.isEmpty)
+            EmptyState(
+              icon: Icons.bookmark_add_outlined,
+              title: 'No phrases saved yet',
+              message:
+                  'Bookmark phrases during any lesson, or add your own go-to conversation starters here.',
+              actionLabel: 'Add your first phrase',
+              onAction: () => _showAddPhraseDialog(context),
+            )
+          else
+            Card(
+              child: Column(
+                children: List.generate(progress.savedPhrases.length, (i) {
+                  final item = progress.savedPhrases[i];
+                  return Column(
+                    children: [
+                      ListTile(
+                        title: Text(
+                          '"${item.phrase}"',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${item.category} · ${item.context}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              onPressed: () => _copyPhrase(context, item.phrase),
+                              icon: const Icon(Icons.copy_rounded, size: 18),
+                              tooltip: 'Copy',
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            IconButton(
+                              onPressed: () => controller.removePhrase(item.id),
+                              icon: const Icon(
+                                Icons.delete_outline_rounded,
+                                size: 19,
+                              ),
+                              tooltip: 'Remove',
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (i != progress.savedPhrases.length - 1)
+                        const Divider(indent: 16, endIndent: 16),
+                    ],
+                  );
+                }),
+              ),
+            ),
+          const SizedBox(height: 24),
+          const SectionHeader(
+            title: 'Recent practice sessions',
+            subtitle: 'Scores from completed roleplays',
+          ),
+          const SizedBox(height: 12),
+          if (progress.sessionHistory.isEmpty)
+            const EmptyState(
+              icon: Icons.history_rounded,
+              title: 'No sessions yet',
+              message:
+                  'Complete an interactive roleplay in the Practice tab to track your clarity, empathy, and confidence.',
+            )
+          else
+            Card(
+              child: Column(
+                children: List.generate(
+                  progress.sessionHistory.take(8).length,
+                  (i) {
+                    final session = progress.sessionHistory[i];
+                    return Column(
+                      children: [
+                        ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor:
+                                AppColors.primary.withValues(alpha: 0.14),
+                            child: Text(
+                              '${session.overallScore}',
+                              style: const TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                          title: Text(
+                            session.scenarioTitle,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '${Formatters.relativeDate(session.completedAt)} · C ${session.clarityScore} · E ${session.empathyScore} · Co ${session.confidenceScore}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                          trailing: session.usedCustomReplies
+                              ? Tooltip(
+                                  message: 'Used your own phrasing',
+                                  child: Icon(
+                                    Icons.edit_note_rounded,
+                                    color: colors.primary,
+                                    size: 20,
+                                  ),
+                                )
+                              : null,
+                        ),
+                        if (i != progress.sessionHistory.take(8).length - 1)
+                          const Divider(indent: 16, endIndent: 16),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          const SizedBox(height: 24),
+          const SectionHeader(title: 'Preferences'),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Daily activity goal',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: AppConstants.dailyGoalOptions.map((goal) {
+                      return ChoiceChip(
+                        label: Text('$goal / day'),
+                        selected: progress.dailyGoal == goal,
+                        onSelected: (_) => controller.setDailyGoal(goal),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 16),
+                  const Divider(),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Appearance',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ThemeMode>(
+                      segments: const [
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          label: Text('System'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          label: Text('Light'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          label: Text('Dark'),
+                        ),
+                      ],
+                      selected: {progress.themeMode},
+                      onSelectionChanged: (selection) =>
+                          controller.setThemeMode(selection.first),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Divider(),
+                  const SizedBox(height: 8),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(
+                      Icons.restart_alt_rounded,
+                      color: AppColors.danger,
+                    ),
+                    title: const Text(
+                      'Reset local progress',
+                      style: TextStyle(
+                        color: AppColors.danger,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Clears saved XP, streak, phrases, and history',
+                    ),
+                    onTap: () => _confirmReset(context),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

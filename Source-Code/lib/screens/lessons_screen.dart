@@ -1,0 +1,327 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/lesson.dart';
+import '../providers/talkora_controller.dart';
+import '../theme/app_theme.dart';
+import '../utils/formatters.dart';
+import '../widgets/category_badge.dart';
+import '../widgets/empty_state.dart';
+import 'lesson_detail_screen.dart';
+
+class LessonsScreen extends StatefulWidget {
+  const LessonsScreen({super.key, required this.controller});
+
+  final TalkoraController controller;
+
+  @override
+  State<LessonsScreen> createState() => _LessonsScreenState();
+}
+
+class _LessonsScreenState extends State<LessonsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  LessonCategory? _selectedCategory;
+  bool _savedOnly = false;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<Lesson> get _filteredLessons {
+    final query = _searchController.text.trim().toLowerCase();
+    return widget.controller.lessons.where((lesson) {
+      if (_selectedCategory != null && lesson.category != _selectedCategory) {
+        return false;
+      }
+      if (_savedOnly && !widget.controller.isLessonBookmarked(lesson.id)) {
+        return false;
+      }
+      if (query.isNotEmpty) {
+        final haystack =
+            '${lesson.title} ${lesson.subtitle} ${lesson.summary} ${lesson.category.label}'
+                .toLowerCase();
+        return haystack.contains(query);
+      }
+      return true;
+    }).toList();
+  }
+
+  void _openLesson(Lesson lesson) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LessonDetailScreen(
+          controller: widget.controller,
+          lesson: lesson,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final lessons = _filteredLessons;
+    final total = widget.controller.lessons.length;
+    final done = widget.controller.completedLessonsCount;
+
+    return SafeArea(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Guided Lessons',
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                    ),
+                    FilterChip(
+                      selected: _savedOnly,
+                      onSelected: (value) => setState(() => _savedOnly = value),
+                      avatar: Icon(
+                        _savedOnly
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        size: 16,
+                      ),
+                      label: const Text('Saved'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '$done of $total completed · Bite-sized frameworks with real phrasing examples',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _searchController,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: 'Search topics, e.g. feedback, small talk, calm...',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _searchController.text.isEmpty
+                        ? null
+                        : IconButton(
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.close_rounded),
+                          ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 38,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      ChoiceChip(
+                        label: const Text('All'),
+                        selected: _selectedCategory == null,
+                        onSelected: (_) => setState(() => _selectedCategory = null),
+                      ),
+                      const SizedBox(width: 8),
+                      ...LessonCategory.values.map(
+                        (category) => Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(category.label),
+                            selected: _selectedCategory == category,
+                            onSelected: (_) => setState(() {
+                              _selectedCategory =
+                                  _selectedCategory == category ? null : category;
+                            }),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: lessons.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Center(
+                      child: EmptyState(
+                        icon: Icons.search_off_rounded,
+                        title: 'No matching lessons',
+                        message: _savedOnly
+                            ? 'Bookmark any lesson to keep it handy here for quick review.'
+                            : 'Try clearing your search or choosing a different skill area.',
+                        actionLabel: 'Reset filters',
+                        onAction: () {
+                          _searchController.clear();
+                          setState(() {
+                            _selectedCategory = null;
+                            _savedOnly = false;
+                          });
+                        },
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+                    itemCount: lessons.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final lesson = lessons[index];
+                      final completed = widget.controller.isLessonCompleted(lesson.id);
+                      final bookmarked =
+                          widget.controller.isLessonBookmarked(lesson.id);
+
+                      return Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => _openLesson(lesson),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    CategoryBadge(
+                                      category: lesson.category,
+                                      compact: true,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      lesson.difficulty.label,
+                                      style: theme.textTheme.labelSmall?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    if (completed)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.success
+                                              .withValues(alpha: 0.14),
+                                          borderRadius: BorderRadius.circular(999),
+                                        ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              Icons.check_circle_rounded,
+                                              size: 13,
+                                              color: AppColors.success,
+                                            ),
+                                            SizedBox(width: 4),
+                                            Text(
+                                              'Done',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w700,
+                                                color: AppColors.success,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    IconButton(
+                                      onPressed: () => widget.controller
+                                          .toggleLessonBookmark(lesson.id),
+                                      icon: Icon(
+                                        bookmarked
+                                            ? Icons.bookmark_rounded
+                                            : Icons.bookmark_border_rounded,
+                                        color: bookmarked
+                                            ? AppColors.primary
+                                            : colors.onSurfaceVariant,
+                                      ),
+                                      tooltip: bookmarked
+                                          ? 'Remove bookmark'
+                                          : 'Bookmark lesson',
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  lesson.title,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  lesson.subtitle,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                    height: 1.4,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.schedule_rounded,
+                                      size: 14,
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      Formatters.minutesLabel(lesson.durationMinutes),
+                                      style: theme.textTheme.labelSmall?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Icon(
+                                      Icons.layers_outlined,
+                                      size: 14,
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '${lesson.steps.length} steps + check',
+                                      style: theme.textTheme.labelSmall?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Text(
+                                      '+${lesson.xpReward} XP',
+                                      style: theme.textTheme.labelSmall?.copyWith(
+                                        color: AppColors.accentGold,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,399 @@
+import '../models/lesson.dart';
+
+const List<Lesson> kLessons = [
+  Lesson(
+    id: 'everyday_small_talk',
+    title: 'Warm Openings & Effortless Small Talk',
+    subtitle: 'Move past awkward weather talk with genuine curiosity',
+    category: LessonCategory.everyday,
+    difficulty: LessonDifficulty.beginner,
+    durationMinutes: 5,
+    summary:
+        'Great conversations start with noticing the shared moment, offering a small personal detail, and asking an easy open question.',
+    xpReward: 50,
+    steps: [
+      LessonStep(
+        title: 'Use the Notice–Share–Ask Rhythm',
+        body:
+            'Instead of hunting for a clever opener, react to what is already around you. Share one quick thought of your own so the question feels natural rather than like an interview.',
+        takeaway: 'Observation + tiny self-share + easy question = effortless start.',
+        comparison: PhraseComparison(
+          insteadOf: 'So... what do you do for a living?',
+          trySaying: 'That talk on urban parks was surprisingly engaging — what brought you to this event?',
+          whyItWorks: 'Shared context feels relaxed and lets the other person pick what they want to share.',
+        ),
+        keyPhrases: [
+          'What brought you here today?',
+          'Have you tried anything good here lately?',
+          'I always love hearing how people got into this.',
+        ],
+      ),
+      LessonStep(
+        title: 'Pick Follow-Ups That Unlock Stories',
+        body:
+            'Closed questions ("Did you like it?") invite one-word answers. Shift slightly toward how something felt, surprised them, or began.',
+        takeaway: 'Swap "Did you..." for "What stood out..." or "How did that start?"',
+        comparison: PhraseComparison(
+          insteadOf: 'Did you have a good weekend?',
+          trySaying: 'What was the highlight of your weekend?',
+          whyItWorks: 'It gently steers the brain toward a favorite memory instead of a generic "Good, you?"',
+        ),
+        keyPhrases: [
+          'What was the best part of that?',
+          'What surprised you the most?',
+          'How did you end up choosing that?',
+        ],
+      ),
+      LessonStep(
+        title: 'Exit Gracefully and Warmly',
+        body:
+            'Knowing how to close a conversation makes starting one far less stressful. Name one specific thing you enjoyed before stepping away.',
+        takeaway: 'A warm close leaves people genuinely glad they met you.',
+        keyPhrases: [
+          'I really enjoyed hearing about your trip — I am going to grab some coffee, lovely chatting!',
+          'Thanks for the recommendation. I hope you enjoy the rest of the evening!',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'You are waiting in line at a community workshop. Which opener feels warmest and easiest to answer?',
+      options: [
+        'Where do you live and where do you work?',
+        'Looks like a great turnout today — what are you hoping to learn from this workshop?',
+        'Do you like workshops?',
+      ],
+      correctIndex: 1,
+      explanation: 'It uses shared context plus an open question that invites a relaxed, specific answer.',
+    ),
+  ),
+  Lesson(
+    id: 'listening_reflect_back',
+    title: 'Active Listening & Reflecting Back',
+    subtitle: 'Make people feel truly heard before you offer advice',
+    category: LessonCategory.listening,
+    difficulty: LessonDifficulty.beginner,
+    durationMinutes: 6,
+    summary:
+        'Most people do not want an instant fix — they want confirmation that you understood both the facts and the feeling behind what they shared.',
+    xpReward: 50,
+    steps: [
+      LessonStep(
+        title: 'Pause Before Fixing',
+        body:
+            'When someone shares a problem, our instinct is to jump in with solutions. Try waiting two beats and summarizing what matters most to them first.',
+        takeaway: 'Understanding comes before problem-solving.',
+        comparison: PhraseComparison(
+          insteadOf: 'You should just tell your manager no and take a day off.',
+          trySaying: 'It sounds like you have been carrying a huge load and barely have room to breathe. Want to vent, or brainstorm together?',
+          whyItWorks: 'Asking whether they want empathy or advice shows deep respect and lowers defensiveness.',
+        ),
+        keyPhrases: [
+          'It sounds like the hardest part is...',
+          'If I am hearing you right, you are feeling...',
+          'Would it help more to talk it through or brainstorm next steps?',
+        ],
+      ),
+      LessonStep(
+        title: 'Listen for the Word Underneath',
+        body:
+            'Notice repeated words or shifts in energy — those usually reveal the core concern. Paraphrase in your own words rather than echoing verbatim.',
+        takeaway: 'Paraphrase the meaning and the emotion, not every word.',
+        keyPhrases: [
+          'What I am picking up is that fairness matters a lot to you here.',
+          'No wonder that felt exhausting after everything else this week.',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'A friend says: "I worked all weekend on this presentation and nobody asked a single question." What is the best first response?',
+      options: [
+        'Next time add a poll slide at the end.',
+        'At least it means your slides were super clear!',
+        'Ugh, after putting in a whole weekend, silence must have felt pretty deflating. How are you feeling about it?',
+      ],
+      correctIndex: 2,
+      explanation: 'It validates the effort and emotion first instead of rushing past their disappointment.',
+    ),
+  ),
+  Lesson(
+    id: 'workplace_clear_requests',
+    title: 'Making Clear, Confident Requests',
+    subtitle: 'Ask for time, help, or deadlines without over-apologizing',
+    category: LessonCategory.workplace,
+    difficulty: LessonDifficulty.beginner,
+    durationMinutes: 5,
+    summary:
+        'Replacing vague hints and excessive apologies with crisp, respectful requests saves everyone time and builds professional trust.',
+    xpReward: 50,
+    steps: [
+      LessonStep(
+        title: 'Lead With Context, Then the Ask',
+        body:
+            'State briefly why you are reaching out, make one specific request, and include a clear timeframe. People respond faster when the next step is unmistakable.',
+        takeaway: 'Context + specific ask + timeframe = clarity.',
+        comparison: PhraseComparison(
+          insteadOf: 'Sorry to bother you, I was just wondering if maybe you could glance at this sometime?',
+          trySaying: 'Thanks for flagging the launch date. Could you review page 2 by Thursday at 3 PM so we stay on track?',
+          whyItWorks: 'Warmth stays high while eliminating guesswork and hesitant filler words.',
+        ),
+        keyPhrases: [
+          'Could you share your feedback by...',
+          'To keep this moving, would you be able to...',
+          'Does that timeline feel realistic on your end?',
+        ],
+      ),
+      LessonStep(
+        title: 'Trade Apologies for Gratitude',
+        body:
+            'Instead of "Sorry for the delay" or "Sorry to ask," try "Thanks for your patience" or "I appreciate your help." It keeps the tone positive and confident.',
+        takeaway: 'Gratitude energizes collaboration; unnecessary apologies drain authority.',
+        comparison: PhraseComparison(
+          insteadOf: 'Sorry I am so late replying to your email!',
+          trySaying: 'Thanks for your patience — here are the details you asked for.',
+          whyItWorks: 'It acknowledges the wait respectfully without putting yourself down.',
+        ),
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Which message is clearest and most professional?',
+      options: [
+        'Sorry to bug you but could we maybe touch base soon about the report?',
+        'Hi Maya — could we spend 15 minutes tomorrow at 10 AM finalizing the Q2 numbers? Let me know if another slot works better.',
+        'Need the report discussed asap.',
+      ],
+      correctIndex: 1,
+      explanation: 'It is warm, specific, proposes a concrete time, and stays flexible.',
+    ),
+  ),
+  Lesson(
+    id: 'empathy_disagreements',
+    title: 'Disagreeing Calmly Without Friction',
+    subtitle: 'Hold your perspective while keeping the relationship strong',
+    category: LessonCategory.empathy,
+    difficulty: LessonDifficulty.intermediate,
+    durationMinutes: 7,
+    summary:
+        'You can challenge an idea clearly without challenging the person. Anchor first on shared goals, then share your view using "I" statements.',
+    xpReward: 60,
+    steps: [
+      LessonStep(
+        title: 'Find the Bridge Before the "But"',
+        body:
+            'The word "but" tends to erase everything before it. Try substituting "and" or explicitly naming the shared goal you both care about.',
+        takeaway: 'Shared goal + "and here is another angle" lowers guard instantly.',
+        comparison: PhraseComparison(
+          insteadOf: 'That idea makes sense, but it will never work on our budget.',
+          trySaying: 'I like how customer-focused that idea is. And I want to make sure we stay within budget — what if we tested a smaller version first?',
+          whyItWorks: 'It preserves respect for their intent while addressing the real constraint.',
+        ),
+        keyPhrases: [
+          'We both want this to succeed — here is a risk I am noticing.',
+          'I see where you are coming from, and I look at one piece differently.',
+          'Can we explore what happens if we combine both approaches?',
+        ],
+      ),
+      LessonStep(
+        title: 'Describe Observations, Not Labels',
+        body:
+            'Say what happened and its impact rather than judging motives. Calm specifics invite problem-solving instead of defensiveness.',
+        takeaway: 'Facts + impact + proposal beats accusation every time.',
+        keyPhrases: [
+          'When deadlines shift at the last minute, the team loses review time.',
+          'I noticed a gap between the plan and the prototype — how should we close it?',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'A teammate wants to skip user testing to ship two days earlier. How do you push back constructively?',
+      options: [
+        'That is a terrible idea and you always rush things.',
+        'I get why hitting the Friday date matters. I am worried skipping testing could create costly bugs — could we run a quick 20-minute check with three users first?',
+        'Whatever you want, I just will not be blamed if it breaks.',
+      ],
+      correctIndex: 1,
+      explanation: 'It validates the goal, states the concern calmly, and offers a practical compromise.',
+    ),
+  ),
+  Lesson(
+    id: 'workplace_feedback',
+    title: 'Giving Feedback People Actually Hear',
+    subtitle: 'Use the Observation–Impact–Next Step structure',
+    category: LessonCategory.workplace,
+    difficulty: LessonDifficulty.intermediate,
+    durationMinutes: 6,
+    summary:
+        'Clear, kind feedback helps people grow faster than vague praise or delayed frustration.',
+    xpReward: 60,
+    steps: [
+      LessonStep(
+        title: 'Skip the Awkward Compliment Sandwich',
+        body:
+            'Burying feedback between two generic compliments makes listeners brace for the "but." Be direct, warm, and specific right away.',
+        takeaway: 'Clarity is kindness — name one strength genuinely and separately.',
+        comparison: PhraseComparison(
+          insteadOf: 'Great job overall, you just need to be more organized in meetings, anyway keep it up!',
+          trySaying: 'In today\'s standup, the updates jumped between topics, which made it hard to spot blockers. Could we try a 60-second order: done, next, blocked?',
+          whyItWorks: 'It focuses on a single concrete habit and offers an easy path forward.',
+        ),
+        keyPhrases: [
+          'In yesterday\'s meeting, I noticed...',
+          'The impact for the group was...',
+          'Going forward, what if we tried...?',
+        ],
+      ),
+      LessonStep(
+        title: 'Close With Collaboration',
+        body:
+            'Turn feedback into a two-way conversation by inviting their perspective. Sometimes they saw constraints you did not.',
+        takeaway: 'Feedback works best as a dialogue, not a verdict.',
+        keyPhrases: [
+          'How does that land with you?',
+          'Is there anything getting in the way that I should know about?',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Which element makes feedback most actionable?',
+      options: [
+        'Waiting until the annual review to mention it.',
+        'Describing a specific observable moment and a concrete next step.',
+        'Keeping it broad so nobody feels singled out.',
+      ],
+      correctIndex: 1,
+      explanation: 'Specific moments and next steps give people something concrete they can adjust right away.',
+    ),
+  ),
+  Lesson(
+    id: 'speaking_storytelling',
+    title: 'Explain Complex Ideas Simply',
+    subtitle: 'Hook attention with headlines, analogies, and pauses',
+    category: LessonCategory.speaking,
+    difficulty: LessonDifficulty.intermediate,
+    durationMinutes: 6,
+    summary:
+        'Listeners lose track when you start with every backstory detail. Put your headline first, anchor it with a familiar picture, and pause to let it land.',
+    xpReward: 60,
+    steps: [
+      LessonStep(
+        title: 'Start With the Headline',
+        body:
+            'Open with the single sentence you want everyone to remember. Once people know where you are going, details click into place effortlessly.',
+        takeaway: 'Bottom line first, supporting details second.',
+        comparison: PhraseComparison(
+          insteadOf: 'So last month we had a meeting, then exported three sheets, and after looking at four metrics...',
+          trySaying: 'We can cut onboarding time in half by simplifying step two. Here are the three reasons why.',
+          whyItWorks: 'A crisp headline immediately earns curiosity and structure.',
+        ),
+        keyPhrases: [
+          'Here is the short version...',
+          'The main takeaway is...',
+          'Think of it like...',
+        ],
+      ),
+      LessonStep(
+        title: 'Use a Two-Second Pause Instead of "Um"',
+        body:
+            'A quiet pause feels ten times longer inside your head than to your audience. It actually signals confidence and helps listeners absorb your point.',
+        takeaway: 'Silence beats filler words every single time.',
+        keyPhrases: [
+          'Let me pause there — any questions so far?',
+          'In practice, that looks like...',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'You have 30 seconds to update executives on a project delay. What should you say first?',
+      options: [
+        'The complete chronological history of every email sent this week.',
+        'A clear headline: what shifted, the new date, and the plan to stay protected.',
+        'A long apology before mentioning the project name.',
+      ],
+      correctIndex: 1,
+      explanation: 'Leading with the headline shows ownership and lets listeners ask for details they need.',
+    ),
+  ),
+  Lesson(
+    id: 'empathy_boundaries',
+    title: 'Saying No With Kindness & Firmness',
+    subtitle: 'Protect your focus without burning goodwill',
+    category: LessonCategory.empathy,
+    difficulty: LessonDifficulty.intermediate,
+    durationMinutes: 5,
+    summary:
+        'A clear, respectful "no" builds more trust than a resentful "yes." State your limit kindly without inventing long excuses.',
+    xpReward: 55,
+    steps: [
+      LessonStep(
+        title: 'Warmth + Clear Limit + Optional Alternative',
+        body:
+            'Skip the temptation to over-explain. Over-explaining often invites negotiation. Express appreciation, state your boundary plainly, and offer an option only if it genuinely works.',
+        takeaway: 'Short, warm, and honest beats long and hesitant.',
+        comparison: PhraseComparison(
+          insteadOf: 'I would love to help, I just have so much going on and my cousin is visiting so maybe next week maybe not...',
+          trySaying: 'Thanks for thinking of me! I am at full capacity this week, so I need to pass. I could revisit it next Wednesday if that helps.',
+          whyItWorks: 'It respects both their request and your own commitments.',
+        ),
+        keyPhrases: [
+          'I appreciate the invite, though I need to sit this one out.',
+          'I cannot commit to the full scope, but I can help with...',
+          'That does not fit my schedule this week — thank you for understanding.',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Why should you avoid over-explaining when declining a request?',
+      options: [
+        'Because long excuses weaken clarity and invite people to negotiate around your reasons.',
+        'Because you should never be polite when saying no.',
+        'Because people prefer one-word replies.',
+      ],
+      correctIndex: 0,
+      explanation: 'A brief, kind, direct decline is easier for the other person to accept and trust.',
+    ),
+  ),
+  Lesson(
+    id: 'speaking_concise_stories',
+    title: 'Tell Memorable 60-Second Stories',
+    subtitle: 'Turn everyday moments into engaging points in interviews & talks',
+    category: LessonCategory.speaking,
+    difficulty: LessonDifficulty.advanced,
+    durationMinutes: 7,
+    summary:
+        'Structure stories with Context, Challenge, Choice, and Change so your listener stays hooked from start to finish.',
+    xpReward: 70,
+    steps: [
+      LessonStep(
+        title: 'Follow the 4-C Arc',
+        body:
+            'Give one line of Context, highlight the real Challenge, explain the Choice you made, and land on the Change or lesson learned.',
+        takeaway: 'Context → Challenge → Choice → Change keeps any story tight.',
+        keyPhrases: [
+          'The turning point came when...',
+          'What I realized in that moment was...',
+          'Since then, I always start by...',
+        ],
+      ),
+      LessonStep(
+        title: 'Trim the Setup, Amplify the Turning Point',
+        body:
+            'Spend under 15 seconds on background details. Listeners remember the moment you hesitated, adapted, or learned something surprising.',
+        takeaway: 'Start as close to the action as you comfortably can.',
+        comparison: PhraseComparison(
+          insteadOf: 'Back in 2022 I started at a company that had four floors and a blue logo...',
+          trySaying: 'Ten minutes before our biggest demo, the wifi died. We had one choice: reschedule or improvise.',
+          whyItWorks: 'Immediate stakes create instant curiosity and emotional connection.',
+        ),
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Which part of a 60-second story deserves the most time?',
+      options: [
+        'Background dates and job titles.',
+        'The challenge, the choice you made, and what changed.',
+        'Listing every person who attended the meeting.',
+      ],
+      correctIndex: 1,
+      explanation: 'Listeners connect most with how you navigated tension and what you learned.',
+    ),
+  ),
+];
