@@ -742,4 +742,49 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Achievements gallery filters badges by category and shows detail sheet',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Progress'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Learning achievements'),
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('View all'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Achievements'), findsWidgets);
+    expect(find.text('Your milestone badges'), findsOneWidget);
+
+    await tester.tap(find.text('Streaks'));
+    await tester.pumpAndSettle();
+    expect(find.text('Streak Starter'), findsOneWidget);
+    expect(find.text('Weekly Rhythm'), findsOneWidget);
+    expect(find.text('Two-Week Habit'), findsOneWidget);
+
+    await tester.tap(find.text('Challenges'));
+    await tester.pumpAndSettle();
+    expect(find.text('Challenge Taker'), findsOneWidget);
+    expect(find.text('Challenge Champion'), findsOneWidget);
+
+    await tester.tap(find.text('Challenge Taker'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('0 of 1 completed · 1 more to unlock'),
+      findsOneWidget,
+    );
+
+    controller.dispose();
+  });
 }

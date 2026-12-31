@@ -44,7 +44,7 @@ void main() {
       expect(controller.overallLearningProgress, lessThanOrEqualTo(1));
 
       final achievements = controller.learningAchievements;
-      expect(achievements.length, 8);
+      expect(achievements.length, 14);
 
       final firstLessonBadge =
           achievements.firstWhere((a) => a.id == 'first_lesson');

@@ -10,6 +10,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/metric_tile.dart';
 import '../widgets/motion.dart';
 import '../widgets/section_header.dart';
+import 'achievements_screen.dart';
 import 'learning_history_screen.dart';
 
 class ProgressScreen extends StatelessWidget {
@@ -448,6 +449,12 @@ class ProgressScreen extends StatelessWidget {
                 SectionHeader(
                   title: 'Learning achievements',
                   subtitle: '$unlockedCount of ${achievements.length} badges unlocked',
+                  actionLabel: 'View all',
+                  onAction: () => Navigator.of(context).push(
+                    buildSmoothRoute<void>(
+                      AchievementsScreen(controller: controller),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 LayoutBuilder(
@@ -457,7 +464,7 @@ class ProgressScreen extends StatelessWidget {
                     return Wrap(
                       spacing: spacing,
                       runSpacing: spacing,
-                      children: achievements.map((achievement) {
+                      children: achievements.take(6).map((achievement) {
                         return SizedBox(
                           width: cardWidth,
                           child: _AchievementCard(achievement: achievement),
