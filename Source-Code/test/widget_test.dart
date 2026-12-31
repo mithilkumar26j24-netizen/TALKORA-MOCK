@@ -363,4 +363,37 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Advanced mastery section displays four lessons and opens debates',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Advanced mastery'),
+      260,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Advanced mastery'), findsOneWidget);
+    expect(find.text('Professional'), findsOneWidget);
+    expect(find.text('Presentations'), findsOneWidget);
+    expect(find.text('Debates'), findsOneWidget);
+    expect(find.text('Group Talks'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Debates'));
+    await tester.tap(find.text('Debates'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Steelman the Opposing View First'), findsOneWidget);
+
+    controller.dispose();
+  });
 }

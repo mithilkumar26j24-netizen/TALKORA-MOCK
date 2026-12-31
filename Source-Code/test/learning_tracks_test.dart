@@ -24,15 +24,15 @@ void main() {
 
       expect(
         controller.lessonsInTrack(LearningTrack.communicationSkills).length,
-        6,
-      );
-      expect(
-        controller.lessonsInTrack(LearningTrack.conversationTechniques).length,
         8,
       );
       expect(
+        controller.lessonsInTrack(LearningTrack.conversationTechniques).length,
+        9,
+      );
+      expect(
         controller.lessonsInTrack(LearningTrack.speakingConfidently).length,
-        6,
+        7,
       );
 
       for (final track in LearningTrack.values) {
@@ -45,7 +45,7 @@ void main() {
         }
       }
 
-      expect(controller.lessons.length, 20);
+      expect(controller.lessons.length, 24);
       controller.dispose();
     });
 
@@ -63,7 +63,7 @@ void main() {
 
       await controller.completeLesson(first);
       expect(controller.completedLessonsInTrack(track), 1);
-      expect(controller.trackProgress(track), closeTo(1 / 6, 0.001));
+      expect(controller.trackProgress(track), closeTo(1 / 7, 0.001));
 
       final second = controller.nextLessonInTrack(track);
       expect(second?.id, isNot(first.id));
@@ -82,7 +82,7 @@ void main() {
       );
 
       final trackResults = controller.searchContent('speaking confidently');
-      expect(trackResults.lessons.length, 6);
+      expect(trackResults.lessons.length, 7);
 
       controller.dispose();
     });

@@ -1003,4 +1003,204 @@ const List<Lesson> kLessons = [
       explanation: 'Honest curiosity keeps you active in the conversation and helps others share what they care about.',
     ),
   ),
+  Lesson(
+    id: 'advanced_professional_communication',
+    title: 'Executive-Ready Professional Communication',
+    subtitle: 'Deliver crisp updates, tradeoffs, and recommendations under pressure',
+    category: LessonCategory.workplace,
+    track: LearningTrack.communicationSkills,
+    difficulty: LessonDifficulty.advanced,
+    durationMinutes: 6,
+    summary:
+        'Use Bottom Line Up Front (BLUF) framing to respect busy stakeholders, align teams quickly, and communicate difficult news with composure.',
+    xpReward: 70,
+    steps: [
+      LessonStep(
+        title: 'Lead With the Decision or Recommendation',
+        body:
+            'Senior audiences want the headline first, followed by two or three supporting points. Save granular history for follow-up questions.',
+        takeaway: 'Start with the answer, then earn the right to share the details.',
+        comparison: PhraseComparison(
+          insteadOf: 'So last month we noticed three trends in the spreadsheet, then we talked to ops, and after two revisions we maybe should delay launch.',
+          trySaying: 'I recommend moving launch by four days to resolve one checkout bug. Here is the customer impact and how we protect the date.',
+          whyItWorks: 'Clear structure respects everyone\'s time and projects calm, reliable leadership.',
+        ),
+        keyPhrases: [
+          'Here is the recommendation in one line:',
+          'The key tradeoff we need to align on is...',
+          'I am happy to walk through the underlying data if useful.',
+        ],
+      ),
+      LessonStep(
+        title: 'Own Risks Early With Proposed Next Steps',
+        body:
+            'Flagging issues before they become surprises builds immense trust. Pair every concern with at least one concrete option and a clear owner.',
+        takeaway: 'Problems + Options + Next Step turns tension into partnership.',
+        keyPhrases: [
+          'I want to flag a risk early while we still have room to adjust.',
+          'Here are two workable paths forward — I recommend Option B.',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Which opening best follows executive-ready professional communication?',
+      options: [
+        'Let me walk chronologically through every meeting we had this month.',
+        'I recommend shifting our pilot to next Monday so we can finish QA; here are the two reasons why.',
+        'I am not sure what we should do — what does everyone else think?',
+      ],
+      correctIndex: 1,
+      explanation: 'Leading with a clear recommendation and concise rationale respects stakeholder time and drives decisions.',
+    ),
+  ),
+  Lesson(
+    id: 'advanced_presentations',
+    title: 'Delivering High-Impact Presentations',
+    subtitle: 'Structure persuasive talks and handle live Q&A with calm poise',
+    category: LessonCategory.speaking,
+    track: LearningTrack.speakingConfidently,
+    difficulty: LessonDifficulty.advanced,
+    durationMinutes: 7,
+    summary:
+        'Design presentations around one central promise, three crisp pillars, and poised answers to unexpected questions from the room.',
+    xpReward: 75,
+    steps: [
+      LessonStep(
+        title: 'Open With a Hook and Three Clear Pillars',
+        body:
+            'Skip reading your agenda slide word for word. Open with a sharp question, tension, or short story, then signpost three memorable ideas the audience can track easily.',
+        takeaway: 'If your audience remembers one takeaway and three pillars, your presentation succeeded.',
+        comparison: PhraseComparison(
+          insteadOf: 'Hi everyone, today I am going to cover slides 1 through 18 about our quarterly strategy.',
+          trySaying: 'Last quarter we saved teams 400 hours — yet missed one obvious bottleneck. Today I will share three shifts to fix it.',
+          whyItWorks: 'Immediate stakes create curiosity and give the listener a mental map from second one.',
+        ),
+        keyPhrases: [
+          'If you remember just one thing from today, make it this:',
+          'That brings us to the second pillar:',
+          'Let us pause here and look at what this means in practice.',
+        ],
+      ),
+      LessonStep(
+        title: 'Handle Live Q&A With Composure',
+        body:
+            'Thank the questioner, rephrase briefly so the room hears it, answer the core point in 30 seconds, and bridge back to your main takeaway if needed.',
+        takeaway: 'A calm pause before answering shows mastery — never hesitation.',
+        keyPhrases: [
+          'That is a sharp question — let me take a second to give a direct answer.',
+          'What we know today is X, and the piece we are still validating is Y.',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'How should you respond in live Q&A if you do not have the exact data on hand?',
+      options: [
+        'Guess confidently and hope nobody checks afterward.',
+        'State clearly what you do know, admit what you will verify, and offer a specific follow-up.',
+        'Skip the question without acknowledging it.',
+      ],
+      correctIndex: 1,
+      explanation: 'Honesty paired with a concrete follow-up preserves credibility far better than improvising shaky facts.',
+    ),
+  ),
+  Lesson(
+    id: 'advanced_debates',
+    title: 'Structured Debates & Persuasive Counterpoints',
+    subtitle: 'Respond to opposing arguments with logic, empathy, and precision',
+    category: LessonCategory.speaking,
+    track: LearningTrack.conversationTechniques,
+    difficulty: LessonDifficulty.advanced,
+    durationMinutes: 6,
+    summary:
+        'Strengthen your arguments by accurately summarizing the other side, separating claims from assumptions, and rebutting calmly with evidence.',
+    xpReward: 70,
+    steps: [
+      LessonStep(
+        title: 'Steelman the Opposing View First',
+        body:
+            'Before disagreeing, restate the strongest version of their argument in fair language. Listeners trust your counterpoint immediately when they feel genuinely understood.',
+        takeaway: 'Fair representation disarms defensiveness and sharpens your own reasoning.',
+        comparison: PhraseComparison(
+          insteadOf: 'That makes no sense — you clearly have not thought this through.',
+          trySaying: 'If I understand you rightly, your strongest case is speed to market. Where I disagree is how that affects long-term maintenance.',
+          whyItWorks: 'It narrows the debate to the exact assumption in question while keeping mutual respect high.',
+        ),
+        keyPhrases: [
+          'The strongest version of that argument is...',
+          'Where our assumptions diverge is...',
+          'Even granting that point, the data still suggests...',
+        ],
+      ),
+      LessonStep(
+        title: 'Rebut With Evidence, Not Volume',
+        body:
+            'Anchor your response to one specific example, criterion, or consequence. Measured pace and crisp structure persuade undecided listeners faster than intensity.',
+        takeaway: 'Claim + Evidence + Why It Matters beats rapid-fire talking points.',
+        keyPhrases: [
+          'Let us test both options against our shared goal:',
+          'The concrete evidence pointing the other way is...',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Why is "steelmanning" the opposing argument effective in a debate?',
+      options: [
+        'It stalls for time until the timer runs out.',
+        'It shows you understand their strongest point and builds trust before offering your counterpoint.',
+        'It forces you to agree with every part of their view.',
+      ],
+      correctIndex: 1,
+      explanation: 'Addressing the best version of an opposing view earns credibility and leads to sharper, fairer reasoning.',
+    ),
+  ),
+  Lesson(
+    id: 'advanced_group_discussions',
+    title: 'Leading & Contributing in Group Discussions',
+    subtitle: 'Guide lively multi-person conversations without dominating the room',
+    category: LessonCategory.education,
+    track: LearningTrack.communicationSkills,
+    difficulty: LessonDifficulty.advanced,
+    durationMinutes: 6,
+    summary:
+        'Stand out in panels, seminars, and team brainstorms by synthesizing viewpoints, pulling quieter voices in, and landing clear outcomes.',
+    xpReward: 70,
+    steps: [
+      LessonStep(
+        title: 'Synthesize Divergent Views Into Momentum',
+        body:
+            'When a group discussion scatters into side points, briefly group what you heard into two themes and ask which one unlocks the next step.',
+        takeaway: 'People naturally look to the person who turns noise into clarity.',
+        comparison: PhraseComparison(
+          insteadOf: 'Stop arguing everyone, just listen to my idea instead.',
+          trySaying: 'It sounds like we are weighing two real goals here — flexibility and clarity. Can we agree on which matters more first?',
+          whyItWorks: 'It validates every contributor while pulling the group back toward a shared decision.',
+        ),
+        keyPhrases: [
+          'It sounds like there are two core themes emerging...',
+          'To keep us moving, could we land on one decision before diving into details?',
+          'Building on both Priya and Sam\'s points...',
+        ],
+      ),
+      LessonStep(
+        title: 'Invite Quieter Voices & Balance Airtime',
+        body:
+            'Strong facilitators notice who has not spoken yet and create a low-pressure opening to share. Making space for others elevates the whole group\'s thinking.',
+        takeaway: 'Great group leaders amplify sharp ideas — not just their own.',
+        keyPhrases: [
+          'We have heard a couple of angles — I would love to hear from someone who has not weighed in yet.',
+          'Before we wrap, is there any risk or idea we have overlooked?',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Which move adds the most value when a group discussion keeps circling without a decision?',
+      options: [
+        'Speaking louder until everyone adopts your preference.',
+        'Briefly synthesizing the main themes and proposing one focused question to resolve the tradeoff.',
+        'Checking out silently until the meeting ends.',
+      ],
+      correctIndex: 1,
+      explanation: 'Calm synthesis aligns the room, honors contributors, and restores forward momentum.',
+    ),
+  ),
 ];

@@ -288,6 +288,29 @@ class TalkoraController extends ChangeNotifier {
     return items;
   }
 
+  List<Lesson> get advancedLessons => kLessons
+      .where((lesson) => lesson.difficulty == LessonDifficulty.advanced)
+      .toList();
+
+  List<Lesson> get advancedEssentials {
+    const ids = [
+      'advanced_professional_communication',
+      'advanced_presentations',
+      'advanced_debates',
+      'advanced_group_discussions',
+    ];
+    final items = <Lesson>[];
+    for (final id in ids) {
+      for (final lesson in kLessons) {
+        if (lesson.id == id) {
+          items.add(lesson);
+          break;
+        }
+      }
+    }
+    return items;
+  }
+
   int completedLessonsInTrack(LearningTrack track) => lessonsInTrack(track)
       .where((lesson) => _progress.completedLessonIds.contains(lesson.id))
       .length;
