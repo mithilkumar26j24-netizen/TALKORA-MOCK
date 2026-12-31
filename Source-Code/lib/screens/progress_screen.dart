@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
+import '../models/auth_user.dart';
 import '../models/lesson.dart';
 import '../providers/talkora_controller.dart';
 import '../theme/app_theme.dart';
@@ -176,6 +177,7 @@ class ProgressScreen extends StatelessWidget {
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final progress = controller.progress;
+    final user = controller.currentUser;
     final avgScore = progress.averageSessionScore.round();
 
     return SafeArea(
@@ -216,6 +218,18 @@ class ProgressScreen extends StatelessWidget {
                           color: colors.onSurfaceVariant,
                         ),
                       ),
+                      if (user != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          user.provider == AuthProviderType.guest
+                              ? 'Guest session (local)'
+                              : '${user.email} · ${user.provider.label}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -552,6 +566,28 @@ class ProgressScreen extends StatelessWidget {
                   }).toList(),
                 ),
                 const SizedBox(height: 18),
+                const Divider(),
+                const SizedBox(height: 6),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.logout_rounded,
+                    color: colors.onSurfaceVariant,
+                  ),
+                  title: Text(
+                    user?.provider == AuthProviderType.guest
+                        ? 'Sign in or create account'
+                        : 'Sign out',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    user?.provider == AuthProviderType.guest
+                        ? 'Switch to an email or Google account'
+                        : 'Return to the Talkora login screen',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => controller.signOut(),
+                ),
                 const Divider(),
                 const SizedBox(height: 6),
                 ListTile(

@@ -3,22 +3,31 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants.dart';
 import '../data/lessons_data.dart';
 import '../data/scenarios_data.dart';
+import '../models/auth_user.dart';
 import '../models/lesson.dart';
 import '../models/progress.dart';
 import '../models/scenario.dart';
+import '../services/auth_service.dart';
 import '../services/storage_service.dart';
 import '../utils/formatters.dart';
 
 class TalkoraController extends ChangeNotifier {
-  TalkoraController({StorageService? storageService})
-      : _storage = storageService ?? StorageService();
+  TalkoraController({
+    StorageService? storageService,
+    AuthService? authService,
+  })  : _storage = storageService ?? StorageService(),
+        _auth = authService ?? AuthService();
 
   final StorageService _storage;
+  final AuthService _auth;
 
   TalkoraProgress _progress = const TalkoraProgress();
+  AuthUser? _currentUser;
   bool _loaded = false;
 
   TalkoraProgress get progress => _progress;
+  AuthUser? get currentUser => _currentUser;
+  bool get isSignedIn => _currentUser != null;
   bool get isLoaded => _loaded;
   List<Lesson> get lessons => kLessons;
   List<RoleplayScenario> get scenarios => kScenarios;
@@ -79,7 +88,86 @@ class TalkoraController extends ChangeNotifier {
 
   Future<void> load() async {
     _progress = await _storage.loadProgress();
+    _currentUser = await _auth.loadSession();
     _loaded = true;
+    notifyListeners();
+  }
+
+  Future<AuthResult> signUp({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    final result = await _auth.signUp(
+      name: name,
+      email: email,
+      password: password,
+    );
+    if (result.success && result.user != null) {
+      _currentUser = result.user;
+      _progress = _progress.copyWith(
+        learnerName: result.user!.name,
+        hasSeenWelcome: true,
+      );
+      notifyListeners();
+      await _storage.saveProgress(_progress);
+    }
+    return result;
+  }
+
+  Future<AuthResult> signIn({
+    required String email,
+    required String password,
+  }) async {
+    final result = await _auth.signIn(email: email, password: password);
+    if (result.success && result.user != null) {
+      _currentUser = result.user;
+      _progress = _progress.copyWith(
+        learnerName: result.user!.name,
+        hasSeenWelcome: true,
+      );
+      notifyListeners();
+      await _storage.saveProgress(_progress);
+    }
+    return result;
+  }
+
+  Future<AuthResult> signInWithGoogle({
+    required String name,
+    required String email,
+  }) async {
+    final result = await _auth.signInWithGoogle(name: name, email: email);
+    if (result.success && result.user != null) {
+      _currentUser = result.user;
+      _progress = _progress.copyWith(
+        learnerName: result.user!.name,
+        hasSeenWelcome: true,
+      );
+      notifyListeners();
+      await _storage.saveProgress(_progress);
+    }
+    return result;
+  }
+
+  Future<void> continueAsGuest() async {
+    _currentUser = await _auth.continueAsGuest();
+    _progress = _progress.copyWith(hasSeenWelcome: true);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<AuthResult> sendPasswordReset(String email) =>
+      _auth.sendPasswordReset(email);
+
+  Future<AuthResult> resetPassword({
+    required String email,
+    required String newPassword,
+  }) =>
+      _auth.resetPassword(email: email, newPassword: newPassword);
+
+  Future<void> signOut() async {
+    await _auth.signOut();
+    _currentUser = null;
     notifyListeners();
   }
 

@@ -8,7 +8,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Welcome screen displays logo, tagline, and Get started button',
+  testWidgets(
+      'Welcome screen transitions to Login with email, password, forgot password, and Google',
       (tester) async {
     final controller = TalkoraController();
     await controller.load();
@@ -23,19 +24,28 @@ void main() {
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Lessons'), findsOneWidget);
-    expect(find.text('Practice'), findsOneWidget);
-    expect(find.text('Progress'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Email'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+    expect(find.text('Forgot password?'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Sign up'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Sign up'));
+    await tester.tap(find.text('Sign up'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Join Talkora'), findsOneWidget);
+    expect(find.text('Sign up with Google'), findsOneWidget);
 
     controller.dispose();
   });
 
-  testWidgets('Returning user can switch across main navigation tabs',
+  testWidgets('Signed-in user can switch across main navigation tabs',
       (tester) async {
     final controller = TalkoraController();
     await controller.load();
-    await controller.completeWelcome();
+    await controller.continueAsGuest();
 
     await tester.pumpWidget(TalkoraApp(controller: controller));
     await tester.pumpAndSettle();

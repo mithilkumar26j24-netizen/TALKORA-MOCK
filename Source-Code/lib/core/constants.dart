@@ -3,6 +3,8 @@ abstract final class AppConstants {
   static const String appTagline = 'Learn. Speak. Connect.';
 
   static const String storageProgressKey = 'talkora_progress_v1';
+  static const String storageAuthSessionKey = 'talkora_auth_session_v1';
+  static const String storageAuthAccountsKey = 'talkora_auth_accounts_v1';
 
   static const int xpPerLesson = 50;
   static const int xpPerRoleplay = 60;
