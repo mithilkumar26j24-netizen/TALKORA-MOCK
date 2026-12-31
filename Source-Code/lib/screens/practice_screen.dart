@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/lesson.dart';
 import '../models/scenario.dart';
 import '../providers/talkora_controller.dart';
 import '../theme/app_theme.dart';
@@ -20,6 +21,7 @@ class PracticeScreen extends StatefulWidget {
 
 class _PracticeScreenState extends State<PracticeScreen> {
   int _modeIndex = 0;
+  LessonCategory? _selectedCategory;
 
   void _openScenario(RoleplayScenario scenario) {
     Navigator.of(context).push(
@@ -118,124 +120,164 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final scenarios = widget.controller.scenarios;
+    final allScenarios = widget.controller.scenarios;
+    final scenarios = _selectedCategory == null
+        ? allScenarios
+        : allScenarios.where((s) => s.category == _selectedCategory).toList();
 
-    return ListView.separated(
+    return Column(
       key: const ValueKey('roleplays'),
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 30),
-      itemCount: scenarios.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final scenario = scenarios[index];
-        final attempts = widget.controller.progress.sessionHistory
-            .where((s) => s.scenarioId == scenario.id)
-            .toList();
-        final bestScore = attempts.isEmpty
-            ? null
-            : attempts
-                .map((e) => e.overallScore)
-                .reduce((a, b) => a > b ? a : b);
-
-        return FadeSlideIn(
-          delay: Duration(milliseconds: (index * 35).clamp(0, 210)),
-          child: PressableCard(
-            onTap: () => _openScenario(scenario),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    CategoryBadge(category: scenario.category, compact: true),
-                    const SizedBox(width: 8),
-                    Text(
-                      scenario.difficulty.label,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const Spacer(),
-                    if (bestScore != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.primary.withValues(alpha: 0.12),
-                          borderRadius: AppRadii.pillRadius,
-                        ),
-                        child: Text(
-                          'Best $bestScore',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: colors.primary,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  scenario.title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+      children: [
+        SizedBox(
+          height: 46,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
+            children: [
+              ChoiceChip(
+                label: const Text('All'),
+                selected: _selectedCategory == null,
+                onSelected: (_) => setState(() => _selectedCategory = null),
+              ),
+              const SizedBox(width: 8),
+              ...LessonCategory.values.map(
+                (category) => Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(category.label),
+                    selected: _selectedCategory == category,
+                    onSelected: (_) => setState(() {
+                      _selectedCategory =
+                          _selectedCategory == category ? null : category;
+                    }),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  scenario.subtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    height: 1.42,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 14,
-                      backgroundColor: scenario.category.color
-                          .withValues(alpha: isDark ? 0.22 : 0.12),
-                      child: Text(
-                        scenario.partnerName[0],
-                        style: TextStyle(
-                          color: scenario.category.color,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        '${scenario.partnerName} · ${scenario.setting}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '+${scenario.xpReward} XP',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: isDark
-                            ? AppColors.accentGoldLight
-                            : AppColors.accentGold,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        );
-      },
+        ),
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
+            itemCount: scenarios.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final scenario = scenarios[index];
+              final attempts = widget.controller.progress.sessionHistory
+                  .where((s) => s.scenarioId == scenario.id)
+                  .toList();
+              final bestScore = attempts.isEmpty
+                  ? null
+                  : attempts
+                      .map((e) => e.overallScore)
+                      .reduce((a, b) => a > b ? a : b);
+
+              return FadeSlideIn(
+                delay: Duration(milliseconds: (index * 35).clamp(0, 210)),
+                child: PressableCard(
+                  onTap: () => _openScenario(scenario),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CategoryBadge(
+                            category: scenario.category,
+                            compact: true,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            scenario.difficulty.label,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const Spacer(),
+                          if (bestScore != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.primary.withValues(alpha: 0.12),
+                                borderRadius: AppRadii.pillRadius,
+                              ),
+                              child: Text(
+                                'Best $bestScore',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.primary,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        scenario.title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        scenario.subtitle,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                          height: 1.42,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 14,
+                            backgroundColor: scenario.category.color
+                                .withValues(alpha: isDark ? 0.22 : 0.12),
+                            child: Text(
+                              scenario.partnerName[0],
+                              style: TextStyle(
+                                color: scenario.category.color,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              '${scenario.partnerName} · ${scenario.setting}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: colors.onSurfaceVariant,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '+${scenario.xpReward} XP',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: isDark
+                                  ? AppColors.accentGoldLight
+                                  : AppColors.accentGold,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 

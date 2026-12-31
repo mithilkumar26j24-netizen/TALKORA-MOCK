@@ -8,7 +8,7 @@ const List<DailyConversationTopic> kDailyTopics = [
     question: 'What is one small thing that went better than expected this week?',
     context:
         'Positive, low-stakes questions make everyday conversations warmer and help people open up without feeling put on the spot.',
-    category: LessonCategory.everyday,
+    category: LessonCategory.dailyLife,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 2,
     xpReward: 25,
@@ -32,7 +32,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'If you had a free afternoon every week to learn any skill, what would you pick?',
     context:
         'Hypothetical curiosity prompts move small talk past weather and work updates into genuine interests and personality.',
-    category: LessonCategory.everyday,
+    category: LessonCategory.education,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 2,
     xpReward: 25,
@@ -80,7 +80,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'When your energy is completely drained, what actually helps you reset?',
     context:
         'Sharing personal habits builds closeness quickly and helps friends or teammates understand what you need.',
-    category: LessonCategory.listening,
+    category: LessonCategory.dailyLife,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 2,
     xpReward: 25,
@@ -104,7 +104,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'What is a small belief or habit you changed your mind about over the last year?',
     context:
         'Reflecting on changing your mind signals humility and invites thoughtful, judgment-free dialogue.',
-    category: LessonCategory.empathy,
+    category: LessonCategory.social,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 3,
     xpReward: 25,
@@ -152,7 +152,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'Who made something easier for you recently, and what exactly did they do?',
     context:
         'Specific appreciation feels far more genuine than a casual "thanks" and strengthens everyday relationships.',
-    category: LessonCategory.empathy,
+    category: LessonCategory.social,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 2,
     xpReward: 25,
@@ -200,7 +200,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'What does someone do that instantly makes you feel like they are really listening?',
     context:
         'Naming what good listening looks like reminds us of simple habits that create instant trust.',
-    category: LessonCategory.listening,
+    category: LessonCategory.social,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 2,
     xpReward: 25,
@@ -224,7 +224,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'What is a local spot — a park, café, or corner — where you always feel at ease?',
     context:
         'Place-based prompts work beautifully with both new acquaintances and close friends because everyone has a favorite spot.',
-    category: LessonCategory.everyday,
+    category: LessonCategory.dailyLife,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 2,
     xpReward: 25,
@@ -272,7 +272,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'What helps you stay calm and curious when someone sees an issue completely differently?',
     context:
         'Healthy disagreement turns potential tension into better ideas and deeper mutual respect.',
-    category: LessonCategory.empathy,
+    category: LessonCategory.social,
     difficulty: LessonDifficulty.advanced,
     durationMinutes: 3,
     xpReward: 25,
@@ -296,7 +296,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'What is a topic you know well, and how would you explain it to a curious friend in 30 seconds?',
     context:
         'Trimming jargon into plain language makes you a clearer speaker in presentations, interviews, and daily life.',
-    category: LessonCategory.speaking,
+    category: LessonCategory.education,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 3,
     xpReward: 25,
@@ -320,7 +320,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'What small weekend ritual makes the week feel genuinely complete for you?',
     context:
         'Everyday rituals reveal what people value and spark effortless, upbeat conversations.',
-    category: LessonCategory.everyday,
+    category: LessonCategory.dailyLife,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 2,
     xpReward: 25,
@@ -344,7 +344,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'Why can asking for help feel hard, and what phrasing makes it feel natural?',
     context:
         'Clear asks help others say yes confidently and prevent burnout from trying to carry everything alone.',
-    category: LessonCategory.workplace,
+    category: LessonCategory.education,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 3,
     xpReward: 25,
@@ -368,7 +368,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'When someone tells you about a big event coming up, how do you remember to check in afterward?',
     context:
         'Thoughtful follow-ups show people you genuinely listened and turn brief chats into lasting trust.',
-    category: LessonCategory.listening,
+    category: LessonCategory.social,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 2,
     xpReward: 25,
@@ -392,7 +392,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'How do you usually handle awkward silences — and when does a pause actually feel comfortable?',
     context:
         'Comfort with brief silence prevents rambling and projects quiet confidence in both talks and interviews.',
-    category: LessonCategory.speaking,
+    category: LessonCategory.interviews,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 2,
     xpReward: 25,
@@ -416,7 +416,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'What is the smoothest way you have cleared up a misunderstanding with a friend or teammate?',
     context:
         'Small misunderstandings happen to everyone; repairing them promptly strengthens trust more than pretending they did not happen.',
-    category: LessonCategory.empathy,
+    category: LessonCategory.social,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 3,
     xpReward: 25,
@@ -440,7 +440,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'What movie, podcast, or article gave you a phrase or idea you still think about?',
     context:
         'Talking about ideas that stuck with you creates memorable conversations with far more spark than simple recommendations.',
-    category: LessonCategory.everyday,
+    category: LessonCategory.dailyLife,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 2,
     xpReward: 25,
@@ -464,7 +464,7 @@ const List<DailyConversationTopic> kDailyTopics = [
         'How would you share what you are currently working on in just two clear sentences?',
     context:
         'Concise updates help colleagues follow your progress effortlessly and show confidence under time pressure.',
-    category: LessonCategory.workplace,
+    category: LessonCategory.interviews,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 2,
     xpReward: 25,

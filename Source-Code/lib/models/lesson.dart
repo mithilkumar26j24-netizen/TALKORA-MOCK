@@ -3,15 +3,47 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 
 enum LessonCategory {
-  everyday('Everyday', Icons.coffee_outlined, AppColors.primary),
-  workplace('Workplace', Icons.work_outline, AppColors.accentBlue),
-  listening('Active Listening', Icons.hearing_outlined, AppColors.accentPlum),
-  empathy('Conflict & Empathy', Icons.volunteer_activism_outlined, AppColors.secondary),
-  speaking('Public Speaking', Icons.record_voice_over_outlined, AppColors.accentGold);
+  dailyLife(
+    'Daily Life',
+    'Everyday routines, errands, and warm casual chats',
+    Icons.coffee_outlined,
+    AppColors.primary,
+  ),
+  education(
+    'Education',
+    'Class discussions, study groups, and talking with mentors',
+    Icons.school_outlined,
+    AppColors.accentPlum,
+  ),
+  workplace(
+    'Workplace',
+    'Meetings, clear requests, feedback, and team alignment',
+    Icons.work_outline,
+    AppColors.accentBlue,
+  ),
+  interviews(
+    'Interviews',
+    'Self-introductions, behavioral stories, and confident answers',
+    Icons.badge_outlined,
+    AppColors.accentSage,
+  ),
+  social(
+    'Social Situations',
+    'Active listening, empathy, friendships, and calm boundaries',
+    Icons.groups_outlined,
+    AppColors.secondary,
+  ),
+  speaking(
+    'Public Speaking',
+    'Storytelling, pitches, clarity, and confident presence',
+    Icons.record_voice_over_outlined,
+    AppColors.accentGold,
+  );
 
-  const LessonCategory(this.label, this.icon, this.color);
+  const LessonCategory(this.label, this.description, this.icon, this.color);
 
   final String label;
+  final String description;
   final IconData icon;
   final Color color;
 }
@@ -121,7 +153,7 @@ class PhraseEntry {
         id: json['id'] as String,
         phrase: json['phrase'] as String,
         context: json['context'] as String? ?? '',
-        category: json['category'] as String? ?? 'Everyday',
+        category: json['category'] as String? ?? 'Daily Life',
         isCustom: json['isCustom'] as bool? ?? false,
       );
 }

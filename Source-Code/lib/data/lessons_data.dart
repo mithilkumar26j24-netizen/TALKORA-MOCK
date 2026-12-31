@@ -5,7 +5,7 @@ const List<Lesson> kLessons = [
     id: 'everyday_small_talk',
     title: 'Warm Openings & Effortless Small Talk',
     subtitle: 'Move past awkward weather talk with genuine curiosity',
-    category: LessonCategory.everyday,
+    category: LessonCategory.dailyLife,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 5,
     summary:
@@ -70,7 +70,7 @@ const List<Lesson> kLessons = [
     id: 'listening_reflect_back',
     title: 'Active Listening & Reflecting Back',
     subtitle: 'Make people feel truly heard before you offer advice',
-    category: LessonCategory.listening,
+    category: LessonCategory.social,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 6,
     summary:
@@ -169,7 +169,7 @@ const List<Lesson> kLessons = [
     id: 'empathy_disagreements',
     title: 'Disagreeing Calmly Without Friction',
     subtitle: 'Hold your perspective while keeping the relationship strong',
-    category: LessonCategory.empathy,
+    category: LessonCategory.social,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 7,
     summary:
@@ -316,7 +316,7 @@ const List<Lesson> kLessons = [
     id: 'empathy_boundaries',
     title: 'Saying No With Kindness & Firmness',
     subtitle: 'Protect your focus without burning goodwill',
-    category: LessonCategory.empathy,
+    category: LessonCategory.social,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 5,
     summary:
@@ -394,6 +394,104 @@ const List<Lesson> kLessons = [
       ],
       correctIndex: 1,
       explanation: 'Listeners connect most with how you navigated tension and what you learned.',
+    ),
+  ),
+  Lesson(
+    id: 'education_class_participation',
+    title: 'Speaking Up in Class & Study Groups',
+    subtitle: 'Ask sharp questions and build on ideas without overthinking',
+    category: LessonCategory.education,
+    difficulty: LessonDifficulty.beginner,
+    durationMinutes: 4,
+    summary:
+        'Use the Anchor–Question–Connect pattern to contribute calmly during lectures, seminars, and group projects.',
+    xpReward: 50,
+    steps: [
+      LessonStep(
+        title: 'Anchor Your Question to a Specific Point',
+        body:
+            'Instead of worrying whether a question sounds basic, tie it directly to a slide, example, or concept from the discussion.',
+        takeaway: 'Specific anchors make your question easy to follow and immediately helpful to the whole room.',
+        comparison: PhraseComparison(
+          insteadOf: 'Sorry, I am kind of lost on all of this...',
+          trySaying: 'On the second example, could you clarify how we move from the assumption to the final result?',
+          whyItWorks: 'It pinpoints the exact step and shows you were actively following along.',
+        ),
+        keyPhrases: [
+          'Building on what was just shared...',
+          'Could we walk through that step once more with a quick example?',
+          'Here is how I understood it — did I capture that right?',
+        ],
+      ),
+      LessonStep(
+        title: 'Invite Quiet Voices in Group Projects',
+        body:
+            'Good academic teamwork means balancing speaking with listening. Pull teammates in with open prompts and clear next steps.',
+        takeaway: 'A short check-in turns awkward silence into shared ownership.',
+        keyPhrases: [
+          'Before we lock the outline, what part do you think needs the most attention?',
+          'Would you prefer tackling the research notes or the slide summary?',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Which opener works best when you want clarification during a lecture?',
+      options: [
+        'Sorry, I probably missed something obvious.',
+        'On step two of the example, could you explain why we divide by the sample size?',
+        'Can you repeat the whole chapter?',
+      ],
+      correctIndex: 1,
+      explanation: 'Naming the exact step helps the instructor answer clearly and helps classmates with the same question.',
+    ),
+  ),
+  Lesson(
+    id: 'interviews_star_stories',
+    title: 'Answering Behavioral Questions Clearly',
+    subtitle: 'Structure confident interview stories with STAR in under two minutes',
+    category: LessonCategory.interviews,
+    difficulty: LessonDifficulty.intermediate,
+    durationMinutes: 5,
+    summary:
+        'Turn past experiences into crisp, credible interview answers using Situation, Task, Action, and Result.',
+    xpReward: 60,
+    steps: [
+      LessonStep(
+        title: 'Keep Setup Brief and Focus on Your Action',
+        body:
+            'Interviewers want to hear what you personally decided and did. Spend 20% on Situation and Task, and 80% on Action and Result.',
+        takeaway: 'Swap vague "we did" descriptions for clear "I" decisions and measurable outcomes.',
+        comparison: PhraseComparison(
+          insteadOf: 'We had a big project deadline and we worked really hard and it turned out fine.',
+          trySaying: 'When our launch moved up by a week, I mapped the three must-have deliverables and led daily 10-minute check-ins. We shipped on time with zero critical bugs.',
+          whyItWorks: 'Clear ownership and a concrete result make your answer memorable and easy to trust.',
+        ),
+        keyPhrases: [
+          'The core challenge I needed to solve was...',
+          'I chose to prioritize X first because...',
+          'As a result, we improved... and I learned...',
+        ],
+      ),
+      LessonStep(
+        title: 'End With a Forward-Looking Takeaway',
+        body:
+            'Wrap up in one calm sentence connecting what you learned to the role you are interviewing for.',
+        takeaway: 'Ending cleanly prevents rambling and leaves the interviewer with confidence.',
+        keyPhrases: [
+          'That experience taught me to flag risks early — something I would bring straight into this team.',
+          'Happy to go deeper into any part of that if helpful.',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Which part of a behavioral interview answer should receive the most detail?',
+      options: [
+        'Long background on the company history.',
+        'The specific actions you took and the result they created.',
+        'Every person who was on the team.',
+      ],
+      correctIndex: 1,
+      explanation: 'Interviewers hire based on how you think, act, and deliver outcomes under real constraints.',
     ),
   ),
 ];

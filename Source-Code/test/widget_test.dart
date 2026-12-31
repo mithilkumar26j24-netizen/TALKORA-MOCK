@@ -170,4 +170,44 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Conversation categories grid opens Education category hub',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Conversation categories'),
+      260,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Conversation categories'), findsOneWidget);
+    expect(find.text('Daily Life'), findsWidgets);
+    expect(find.text('Education'), findsWidgets);
+    expect(find.text('Workplace'), findsWidgets);
+    expect(find.text('Interviews'), findsWidgets);
+    expect(find.text('Social Situations'), findsWidgets);
+    expect(find.text('Public Speaking'), findsWidgets);
+
+    final educationCard = find.text('Education').last;
+    await tester.ensureVisible(educationCard);
+    await tester.tap(educationCard);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Speaking Up in Class & Study Groups'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Visiting Professor Office Hours'),
+      findsOneWidget,
+    );
+
+    controller.dispose();
+  });
 }

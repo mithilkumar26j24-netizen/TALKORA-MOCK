@@ -13,6 +13,7 @@ import '../widgets/motion.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/section_header.dart';
 import '../widgets/talkora_logo.dart';
+import 'category_detail_screen.dart';
 import 'daily_topic_screen.dart';
 import 'lesson_detail_screen.dart';
 import 'roleplay_screen.dart';
@@ -68,6 +69,17 @@ class HomeScreen extends StatelessWidget {
           topic: topic,
           topicDate: date,
           isToday: true,
+        ),
+      ),
+    );
+  }
+
+  void _openCategory(BuildContext context, LessonCategory category) {
+    Navigator.of(context).push(
+      buildSmoothRoute<void>(
+        CategoryDetailScreen(
+          controller: controller,
+          category: category,
         ),
       ),
     );
@@ -903,61 +915,103 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 22),
 
-          // Focus Areas Quick Chips
+          // Conversation Categories Grid
           FadeSlideIn(
             delay: const Duration(milliseconds: 210),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SectionHeader(
-                  title: 'Focus areas',
-                  subtitle: 'Explore guided skills at your own pace',
+                  title: 'Conversation categories',
+                  subtitle: 'Explore lessons, roleplays, and drills by situation',
                   actionLabel: 'Browse',
                   onAction: () => onNavigateTab(1),
                 ),
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: LessonCategory.values.map((category) {
-                    final masteryPct =
-                        (controller.categoryMastery(category) * 100).round();
-                    return PressableCard(
-                      onTap: () => onNavigateTab(1),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 13,
-                        vertical: 10,
-                      ),
-                      borderRadius: BorderRadius.circular(AppRadii.md),
-                      borderColor: category.color.withValues(alpha: 0.2),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            category.icon,
-                            size: 16.5,
-                            color: category.color,
-                          ),
-                          const SizedBox(width: 7),
-                          Text(
-                            category.label,
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    const spacing = 12.0;
+                    final cardWidth = (constraints.maxWidth - spacing) / 2;
+                    return Wrap(
+                      spacing: spacing,
+                      runSpacing: spacing,
+                      children: LessonCategory.values.map((category) {
+                        final mastery = controller.categoryMastery(category);
+                        final masteryPct = (mastery * 100).round();
+                        final lessonCount =
+                            controller.lessonsInCategory(category).length;
+                        final roleplayCount =
+                            controller.scenariosInCategory(category).length;
+                        return SizedBox(
+                          width: cardWidth,
+                          child: PressableCard(
+                            onTap: () => _openCategory(context, category),
+                            padding: const EdgeInsets.all(14),
+                            borderColor: category.color.withValues(
+                              alpha: isDark ? 0.3 : 0.2,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 36,
+                                      height: 36,
+                                      decoration: BoxDecoration(
+                                        color: category.color.withValues(
+                                          alpha: isDark ? 0.22 : 0.12,
+                                        ),
+                                        borderRadius:
+                                            BorderRadius.circular(AppRadii.sm + 2),
+                                      ),
+                                      child: Icon(
+                                        category.icon,
+                                        size: 19,
+                                        color: category.color,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Text(
+                                      '$masteryPct%',
+                                      style: theme.textTheme.labelSmall?.copyWith(
+                                        color: category.color,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  category.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '$lessonCount ${lessonCount == 1 ? 'lesson' : 'lessons'} · $roleplayCount ${roleplayCount == 1 ? 'roleplay' : 'roleplays'}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                SmoothProgressBar(
+                                  value: mastery,
+                                  color: category.color,
+                                  height: 5,
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '$masteryPct%',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: category.color,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
+                        );
+                      }).toList(),
                     );
-                  }).toList(),
+                  },
                 ),
               ],
             ),

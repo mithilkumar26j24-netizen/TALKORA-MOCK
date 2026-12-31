@@ -18,6 +18,7 @@ abstract final class AppColors {
   static const Color accentGoldLight = Color(0xFFE8BC66);
   static const Color accentBlue = Color(0xFF3E6F95);
   static const Color accentPlum = Color(0xFF6E5B8F);
+  static const Color accentSage = Color(0xFF3E7C6B);
 
   // Light neutrals
   static const Color lightBackground = Color(0xFFF8F7F4);

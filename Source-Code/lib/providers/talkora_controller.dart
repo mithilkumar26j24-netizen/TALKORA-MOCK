@@ -205,18 +205,33 @@ class TalkoraController extends ChangeNotifier {
   }
 
   double categoryMastery(LessonCategory category) {
-    final catLessons =
-        kLessons.where((lesson) => lesson.category == category).toList();
-    if (catLessons.isEmpty) return 0;
-    final done = catLessons
+    final catLessons = lessonsInCategory(category);
+    final catDrills = drillsInCategory(category);
+    final total = catLessons.length + catDrills.length + 1;
+    final doneLessons = catLessons
         .where((lesson) => _progress.completedLessonIds.contains(lesson.id))
+        .length;
+    final doneDrills = catDrills
+        .where((drill) => _progress.completedDrillIds.contains(drill.id))
         .length;
     final catSessions = _progress.sessionHistory
         .where((s) => s.categoryLabel == category.label)
         .length;
-    final raw = (done + (catSessions * 0.5)) / (catLessons.length + 1);
+    final raw = (doneLessons + doneDrills + (catSessions * 0.5)) / total;
     return raw.clamp(0.0, 1.0);
   }
+
+  List<Lesson> lessonsInCategory(LessonCategory category) =>
+      kLessons.where((lesson) => lesson.category == category).toList();
+
+  List<RoleplayScenario> scenariosInCategory(LessonCategory category) =>
+      kScenarios.where((scenario) => scenario.category == category).toList();
+
+  List<DrillItem> drillsInCategory(LessonCategory category) =>
+      kDrills.where((drill) => drill.category == category).toList();
+
+  List<DailyConversationTopic> dailyTopicsInCategory(LessonCategory category) =>
+      kDailyTopics.where((topic) => topic.category == category).toList();
 
   Future<void> load() async {
     _progress = await _storage.loadProgress();

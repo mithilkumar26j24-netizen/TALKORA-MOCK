@@ -29,7 +29,7 @@ class ProgressScreen extends StatelessWidget {
   Future<void> _showAddPhraseDialog(BuildContext context) async {
     final phraseCtrl = TextEditingController();
     final contextCtrl = TextEditingController();
-    LessonCategory selectedCategory = LessonCategory.everyday;
+    LessonCategory selectedCategory = LessonCategory.dailyLife;
 
     await showDialog<void>(
       context: context,

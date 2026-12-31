@@ -9,7 +9,7 @@ const List<RoleplayScenario> kScenarios = [
     partnerName: 'Maya',
     partnerRole: 'Local designer',
     setting: 'Neighborhood café, Saturday morning',
-    category: LessonCategory.everyday,
+    category: LessonCategory.dailyLife,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 3,
     objective: 'Keep the conversation warm using shared context and open follow-up questions.',
@@ -126,7 +126,7 @@ const List<RoleplayScenario> kScenarios = [
     partnerName: 'Daniel',
     partnerRole: 'Hiring manager',
     setting: 'Video interview, opening minute',
-    category: LessonCategory.workplace,
+    category: LessonCategory.interviews,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 4,
     objective: 'Lead with your value, connect past experience to this role, and sound natural.',
@@ -243,7 +243,7 @@ const List<RoleplayScenario> kScenarios = [
     partnerName: 'Rohan',
     partnerRole: 'Project lead',
     setting: 'Team planning huddle',
-    category: LessonCategory.empathy,
+    category: LessonCategory.workplace,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 4,
     objective: 'Validate the shared goal, surface the real risk calmly, and propose an alternative.',
@@ -360,7 +360,7 @@ const List<RoleplayScenario> kScenarios = [
     partnerName: 'Nadia',
     partnerRole: 'Close friend',
     setting: 'Evening walk in the park',
-    category: LessonCategory.listening,
+    category: LessonCategory.social,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 3,
     objective: 'Validate her emotions and ask what kind of support she actually wants.',
@@ -442,7 +442,7 @@ const List<RoleplayScenario> kScenarios = [
     partnerName: 'Elena',
     partnerRole: 'Marketing peer',
     setting: 'Quick Slack-style check-in',
-    category: LessonCategory.empathy,
+    category: LessonCategory.workplace,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 3,
     objective: 'Decline politely without guilt-tripping excuses or ambiguous maybes.',
@@ -599,6 +599,88 @@ const List<RoleplayScenario> kScenarios = [
       ),
     ],
   ),
+  RoleplayScenario(
+    id: 'office_hours_chat',
+    title: 'Visiting Professor Office Hours',
+    subtitle: 'Ask a focused question and leave with clear guidance for your project',
+    partnerName: 'Dr. Nair',
+    partnerRole: 'Course instructor',
+    setting: 'University office hours',
+    category: LessonCategory.education,
+    difficulty: LessonDifficulty.beginner,
+    durationMinutes: 3,
+    objective: 'State what you have tried so far and ask a specific, thoughtful question.',
+    xpReward: 60,
+    nodes: [
+      DialogueNode(
+        id: 'e1',
+        partnerLine: 'Come on in! Thanks for stopping by during office hours. What are you working through this week?',
+        partnerMood: 'Encouraging',
+        goalHint: 'Anchor your question to what you already tried and name where you are stuck.',
+        options: [
+          DialogueOption(
+            text: 'Hi! I drafted an outline for the research paper, and I am stuck on narrowing the thesis statement so it is focused enough for eight pages. Could I get your quick read?',
+            toneTag: 'Prepared & clear',
+            coachTip: 'Strong academic opener! You showed effort first and asked for specific feedback.',
+            clarityScore: 94,
+            empathyScore: 90,
+            confidenceScore: 92,
+            nextNodeId: 'e2',
+          ),
+          DialogueOption(
+            text: 'I do not really understand the assignment at all. Can you tell me what to write?',
+            toneTag: 'Unprepared',
+            coachTip: 'Bring your best first attempt or one specific confusion so mentors can help you faster.',
+            clarityScore: 58,
+            empathyScore: 62,
+            confidenceScore: 56,
+            nextNodeId: 'e2',
+          ),
+          DialogueOption(
+            text: 'Sorry to waste your time, I know you are super busy, maybe I should just figure it out myself.',
+            toneTag: 'Over-apologetic',
+            coachTip: 'Office hours exist for you! Swap apologies for a confident thank-you.',
+            clarityScore: 62,
+            empathyScore: 72,
+            confidenceScore: 52,
+            nextNodeId: 'e2',
+          ),
+        ],
+      ),
+      DialogueNode(
+        id: 'e2',
+        partnerLine: 'You are off to a good start. Your topic covers three regions — picking just one case study will make your argument much sharper.',
+        partnerMood: 'Supportive',
+        goalHint: 'Confirm the takeaway and agree on your next step warmly.',
+        options: [
+          DialogueOption(
+            text: 'That makes a lot of sense — focusing on one region gives me room to dig deeper into the data. I will revise the thesis tonight and check it against the rubric. Thank you for the guidance!',
+            toneTag: 'Grateful & decisive',
+            coachTip: 'You echoed the feedback back in your own words and closed with a clear action plan.',
+            clarityScore: 95,
+            empathyScore: 92,
+            confidenceScore: 93,
+          ),
+          DialogueOption(
+            text: 'Okay, got it, thanks.',
+            toneTag: 'Brief',
+            coachTip: 'Polite, though summarizing your next step confirms you both agree on the plan.',
+            clarityScore: 70,
+            empathyScore: 68,
+            confidenceScore: 70,
+          ),
+          DialogueOption(
+            text: 'Oh, I guess that means I wasted hours researching the other two regions.',
+            toneTag: 'Defensive',
+            coachTip: 'Treat feedback as clarity that improves your work, not wasted effort.',
+            clarityScore: 64,
+            empathyScore: 56,
+            confidenceScore: 58,
+          ),
+        ],
+      ),
+    ],
+  ),
 ];
 
 const List<DrillItem> kDrills = [
@@ -619,7 +701,7 @@ const List<DrillItem> kDrills = [
   DrillItem(
     id: 'drill_reframe_2',
     type: DrillType.reframe,
-    category: LessonCategory.empathy,
+    category: LessonCategory.social,
     situation: 'A friend cancels dinner plans at the last minute.',
     prompt: 'Which reply balances honesty with warmth?',
     options: [
@@ -661,7 +743,7 @@ const List<DrillItem> kDrills = [
   DrillItem(
     id: 'drill_filler_2',
     type: DrillType.fillerBuster,
-    category: LessonCategory.everyday,
+    category: LessonCategory.dailyLife,
     situation: 'Someone asks what you think of a movie you both watched.',
     prompt: 'Pick the clearest, most natural opener.',
     options: [
@@ -689,7 +771,7 @@ const List<DrillItem> kDrills = [
   DrillItem(
     id: 'drill_open_1',
     type: DrillType.openQuestion,
-    category: LessonCategory.everyday,
+    category: LessonCategory.dailyLife,
     situation: 'A coworker mentions they just returned from a weekend trip.',
     prompt: 'Which follow-up unlocks the best story?',
     options: [
@@ -703,7 +785,7 @@ const List<DrillItem> kDrills = [
   DrillItem(
     id: 'drill_open_2',
     type: DrillType.openQuestion,
-    category: LessonCategory.listening,
+    category: LessonCategory.social,
     situation: 'A teammate seems uneasy about a new project plan.',
     prompt: 'Which question invites honest insight safely?',
     options: [
@@ -731,7 +813,7 @@ const List<DrillItem> kDrills = [
   DrillItem(
     id: 'drill_tone_1',
     type: DrillType.toneCheck,
-    category: LessonCategory.listening,
+    category: LessonCategory.education,
     situation: 'A classmate just found out they missed a scholarship cutoff by two points.',
     prompt: 'Which response matches the moment best?',
     options: [
@@ -745,7 +827,7 @@ const List<DrillItem> kDrills = [
   DrillItem(
     id: 'drill_tone_2',
     type: DrillType.toneCheck,
-    category: LessonCategory.empathy,
+    category: LessonCategory.social,
     situation: 'Two teammates keep talking past each other during a meeting.',
     prompt: 'Which interjection resets the tone calmly?',
     options: [
@@ -759,7 +841,7 @@ const List<DrillItem> kDrills = [
   DrillItem(
     id: 'drill_tone_3',
     type: DrillType.toneCheck,
-    category: LessonCategory.speaking,
+    category: LessonCategory.education,
     situation: 'A mentor gives you tough but accurate feedback on your writing.',
     prompt: 'Which reply shows maturity and confidence?',
     options: [
@@ -769,5 +851,33 @@ const List<DrillItem> kDrills = [
     ],
     correctIndex: 1,
     explanation: 'Receiving feedback gratefully without defensiveness or self-pity accelerates trust.',
+  ),
+  DrillItem(
+    id: 'drill_interview_1',
+    type: DrillType.reframe,
+    category: LessonCategory.interviews,
+    situation: 'An interviewer asks: "What is a challenge you overcame recently?"',
+    prompt: 'Choose the clearest, most confident answer.',
+    options: [
+      'I guess everything is kind of a challenge sometimes, we just worked hard.',
+      'Our team lost two days before a deadline, so I reprioritized the core feature and coordinated daily updates. We delivered on time.',
+      'Nobody ever gave me clear instructions, so I had to do it all myself.',
+    ],
+    correctIndex: 1,
+    explanation: 'Leading with the constraint, your calm action, and a concrete result creates instant credibility.',
+  ),
+  DrillItem(
+    id: 'drill_interview_2',
+    type: DrillType.openQuestion,
+    category: LessonCategory.interviews,
+    situation: 'The interviewer asks: "Do you have any questions for us?"',
+    prompt: 'Pick the question that shows genuine curiosity and preparation.',
+    options: [
+      'No, I think you covered everything.',
+      'What would make someone genuinely successful in this role during the first 90 days?',
+      'How many vacation days do we get?',
+    ],
+    correctIndex: 1,
+    explanation: 'Asking about 90-day success shifts the conversation toward impact and shows thoughtful preparation.',
   ),
 ];
