@@ -612,4 +612,40 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Speaking challenges screen tracks daily and weekly challenges',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('SPEAKING CHALLENGES'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('SPEAKING CHALLENGES'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Speaking Challenges'), findsOneWidget);
+    expect(find.text('Daily challenge'), findsOneWidget);
+    expect(find.text('Weekly challenges'), findsOneWidget);
+
+    final logButton = find.text('Log progress (+1)').first;
+    await tester.scrollUntilVisible(
+      logButton,
+      220,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(logButton);
+    await tester.pumpAndSettle();
+
+    expect(controller.progress.xp, greaterThan(0));
+
+    controller.dispose();
+  });
 }

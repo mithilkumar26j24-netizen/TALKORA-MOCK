@@ -15,6 +15,7 @@ import '../widgets/section_header.dart';
 import '../widgets/talkora_logo.dart';
 import 'ai_partner_screen.dart';
 import 'category_detail_screen.dart';
+import 'challenges_screen.dart';
 import 'daily_topic_screen.dart';
 import 'lesson_detail_screen.dart';
 import 'roleplay_screen.dart';
@@ -103,6 +104,14 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  void _openChallenges(BuildContext context) {
+    Navigator.of(context).push(
+      buildSmoothRoute<void>(
+        ChallengesScreen(controller: controller),
+      ),
+    );
+  }
+
   Future<void> _showGoalPicker(BuildContext context) async {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -172,6 +181,13 @@ class HomeScreen extends StatelessWidget {
     final todayTopic = controller.todayDailyTopic;
     final todayCompletion = controller.dailyTopicCompletionForDate(today);
     final dailyTopicDone = todayCompletion != null;
+    final todayChallenge = controller.todayChallenge;
+    final challengeCount =
+        controller.challengeProgressCount(todayChallenge, now: today);
+    final challengeDone =
+        controller.isChallengeCompleted(todayChallenge, now: today);
+    final weeklyDone = controller.completedChallengesThisWeekCount;
+    final weeklyTotal = controller.weeklyChallenges.length;
     final todayDone = controller.dailyActivitiesToday;
     final goalReached = todayDone >= progress.dailyGoal;
     final overallProgress = controller.overallLearningProgress;
@@ -535,6 +551,126 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // 2c. Speaking Challenges Preview Card
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 80),
+            child: PressableCard(
+              onTap: () => _openChallenges(context),
+              padding: const EdgeInsets.all(16),
+              borderColor: (challengeDone
+                      ? AppColors.success
+                      : (isDark
+                          ? AppColors.accentGoldLight
+                          : AppColors.accentGold))
+                  .withValues(alpha: isDark ? 0.34 : 0.26),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: (challengeDone
+                              ? AppColors.success
+                              : (isDark
+                                  ? AppColors.accentGoldLight
+                                  : AppColors.accentGold))
+                          .withValues(alpha: isDark ? 0.2 : 0.12),
+                      borderRadius: BorderRadius.circular(AppRadii.md),
+                    ),
+                    child: Icon(
+                      challengeDone
+                          ? Icons.emoji_events_rounded
+                          : Icons.flag_outlined,
+                      size: 22,
+                      color: challengeDone
+                          ? AppColors.success
+                          : (isDark
+                              ? AppColors.accentGoldLight
+                              : AppColors.accentGold),
+                    ),
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              challengeDone
+                                  ? 'DAILY CHALLENGE · DONE'
+                                  : 'SPEAKING CHALLENGES',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: challengeDone
+                                    ? AppColors.success
+                                    : (isDark
+                                        ? AppColors.accentGoldLight
+                                        : AppColors.accentGold),
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.5,
+                                fontSize: 10,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              'Weekly $weeklyDone/$weeklyTotal',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          todayChallenge.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SmoothProgressBar(
+                                value: todayChallenge.targetCount <= 0
+                                    ? 0
+                                    : challengeCount /
+                                        todayChallenge.targetCount,
+                                color: challengeDone
+                                    ? AppColors.success
+                                    : (isDark
+                                        ? AppColors.accentGoldLight
+                                        : AppColors.accentGold),
+                                height: 5,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '$challengeCount/${todayChallenge.targetCount}',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 20),

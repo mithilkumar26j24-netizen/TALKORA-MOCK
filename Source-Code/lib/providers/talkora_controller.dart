@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../data/ai_partner_topics_data.dart';
+import '../data/challenges_data.dart';
 import '../data/daily_topics_data.dart';
 import '../data/example_conversations_data.dart';
 import '../data/guided_practice_data.dart';
@@ -10,6 +11,7 @@ import '../data/qa_activities_data.dart';
 import '../data/scenarios_data.dart';
 import '../models/ai_partner.dart';
 import '../models/auth_user.dart';
+import '../models/challenge.dart';
 import '../models/daily_topic.dart';
 import '../models/guided_practice.dart';
 import '../models/lesson.dart';
@@ -45,6 +47,10 @@ class TalkoraController extends ChangeNotifier {
   List<GuidedConversation> get guidedConversations => kGuidedConversations;
   List<QaQuestion> get qaQuestions => kQaQuestions;
   List<AiPartnerTopic> get aiPartnerTopics => kAiPartnerTopics;
+  List<SpeakingChallenge> get dailyChallenges => kDailyChallenges;
+  List<SpeakingChallenge> get weeklyChallenges => kWeeklyChallenges;
+  SpeakingChallenge get todayChallenge =>
+      getDailyChallengeForDate(DateTime.now());
   List<DailyConversationTopic> get dailyTopics => kDailyTopics;
 
   ExampleConversation? exampleConversationForLesson(String lessonId) =>
@@ -124,6 +130,37 @@ class TalkoraController extends ChangeNotifier {
     );
     return total / _progress.qaHistory.length;
   }
+
+  String _periodKeyForChallenge(SpeakingChallenge challenge, DateTime date) {
+    return challenge.cadence == ChallengeCadence.daily
+        ? dailyChallengePeriodKey(date)
+        : weeklyChallengePeriodKey(date);
+  }
+
+  ChallengeProgressRecord? challengeRecordFor(
+    SpeakingChallenge challenge, {
+    DateTime? now,
+  }) {
+    final key = _periodKeyForChallenge(challenge, now ?? DateTime.now());
+    for (final entry in _progress.challengeRecords) {
+      if (entry.challengeId == challenge.id && entry.periodKey == key) {
+        return entry;
+      }
+    }
+    return null;
+  }
+
+  int challengeProgressCount(SpeakingChallenge challenge, {DateTime? now}) {
+    final record = challengeRecordFor(challenge, now: now);
+    return (record?.currentCount ?? 0).clamp(0, challenge.targetCount);
+  }
+
+  bool isChallengeCompleted(SpeakingChallenge challenge, {DateTime? now}) =>
+      challengeRecordFor(challenge, now: now)?.isCompleted ?? false;
+
+  int get completedChallengesThisWeekCount => kWeeklyChallenges
+      .where((challenge) => isChallengeCompleted(challenge))
+      .length;
 
   List<Lesson> get recommendedLessons {
     final interestTokens = _progress.interests
@@ -739,6 +776,57 @@ class TalkoraController extends ChangeNotifier {
     );
     notifyListeners();
     await _storage.saveProgress(_progress);
+  }
+
+  Future<bool> logChallengeStep(
+    SpeakingChallenge challenge, {
+    DateTime? now,
+  }) async {
+    final reference = now ?? DateTime.now();
+    final periodKey = _periodKeyForChallenge(challenge, reference);
+    final updated = List<ChallengeProgressRecord>.from(
+      _progress.challengeRecords,
+    );
+    final existingIndex = updated.indexWhere(
+      (entry) =>
+          entry.challengeId == challenge.id && entry.periodKey == periodKey,
+    );
+
+    final previousCount =
+        existingIndex >= 0 ? updated[existingIndex].currentCount : 0;
+    final alreadyDone =
+        existingIndex >= 0 && updated[existingIndex].isCompleted;
+    if (alreadyDone) return false;
+
+    final nextCount = (previousCount + 1).clamp(0, challenge.targetCount);
+    final completedNow = nextCount >= challenge.targetCount;
+
+    final record = ChallengeProgressRecord(
+      challengeId: challenge.id,
+      periodKey: periodKey,
+      currentCount: nextCount,
+      completedAt: completedNow ? reference : null,
+    );
+
+    if (existingIndex >= 0) {
+      updated[existingIndex] = record;
+    } else {
+      updated.insert(0, record);
+    }
+
+    final capped = updated.take(80).toList();
+    final xpGain = completedNow ? challenge.xpReward : 10;
+
+    _progress = _applyActivity(
+      _progress.copyWith(
+        challengeRecords: capped,
+        xp: _progress.xp + xpGain,
+      ),
+    );
+
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+    return completedNow;
   }
 
   Future<void> recordPracticeSession(PracticeSessionRecord record) async {

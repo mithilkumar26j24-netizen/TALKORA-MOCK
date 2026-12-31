@@ -39,6 +39,22 @@ abstract final class Formatters {
     return '${hours}h ${minutes}m';
   }
 
+  static String timeUntilNextWeek({DateTime? now}) {
+    final reference = now ?? DateTime.now();
+    final daysUntilMonday = 8 - reference.weekday;
+    final nextMonday = DateTime(
+      reference.year,
+      reference.month,
+      reference.day + daysUntilMonday,
+    );
+    final remaining = nextMonday.difference(reference);
+    final days = remaining.inDays;
+    final hours = remaining.inHours % 24;
+    if (days <= 0) return '${hours.clamp(1, 23)}h';
+    if (hours == 0) return '${days}d';
+    return '${days}d ${hours}h';
+  }
+
   static String dateKey(DateTime date) {
     final y = date.year.toString().padLeft(4, '0');
     final m = date.month.toString().padLeft(2, '0');
