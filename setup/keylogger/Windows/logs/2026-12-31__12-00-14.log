@@ -12,3 +12,7 @@ git_commit_-m_[RSHIFT]'step[RSHIFT]'
 git_push
 prompt_5._user_profile._create_a_profile_setup_page_where_users_can_enter_their_name.[BACKSPACE],_learning_level,_interest_and_communication_goals.
 git_add_.
+git_commit_-m_[RSHIFT]'step[RSHIFT]'
+git_push
+prompt_5.[BACKSPACE][BACKSPACE]6._create_a_home_dashboard_displaying_a_welcome_message,_daily_learning_goal,_learning_progress_and_recommd[BACKSPACE]ended_conversation_topics.
+prompt_7._navigation._add_bottomgit_add_.

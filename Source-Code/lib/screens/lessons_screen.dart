@@ -80,7 +80,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Guided Lessons',
+                        'Learn',
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.4,

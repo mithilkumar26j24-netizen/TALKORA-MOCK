@@ -66,7 +66,7 @@ void main() {
     await tester.tap(find.text('Continue to Talkora'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Lessons'), findsOneWidget);
+    expect(find.text('Learn'), findsOneWidget);
     expect(controller.progress.learnerName, 'Maya');
     expect(controller.progress.interests, contains('Small Talk'));
     expect(
@@ -77,7 +77,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('User with completed profile navigates across main tabs',
+  testWidgets('Bottom navigation switches across all five sections',
       (tester) async {
     final controller = TalkoraController();
     await controller.load();
@@ -86,6 +86,12 @@ void main() {
 
     await tester.pumpWidget(TalkoraApp(controller: controller));
     await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Learn'), findsOneWidget);
+    expect(find.text('Practice'), findsOneWidget);
+    expect(find.text('Progress'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
 
     expect(find.text('Daily learning goal'), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -101,9 +107,9 @@ void main() {
     );
     expect(find.text('Recommended conversation topics'), findsOneWidget);
 
-    await tester.tap(find.text('Lessons'));
+    await tester.tap(find.text('Learn'));
     await tester.pumpAndSettle();
-    expect(find.text('Guided Lessons'), findsOneWidget);
+    expect(find.text('Saved'), findsWidgets);
 
     await tester.tap(find.text('Practice'));
     await tester.pumpAndSettle();
@@ -111,8 +117,13 @@ void main() {
 
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
-    expect(find.text('Your learning focus'), findsOneWidget);
+    expect(find.text('Overall journey'), findsOneWidget);
     expect(find.text('Skill mastery'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your learning focus'), findsOneWidget);
+    expect(find.text('Preferences'), findsOneWidget);
 
     controller.dispose();
   });
