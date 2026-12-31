@@ -9,6 +9,7 @@ import '../utils/formatters.dart';
 import '../widgets/category_badge.dart';
 import '../widgets/motion.dart';
 import 'guided_practice_screen.dart';
+import 'qa_activity_screen.dart';
 import 'quick_drill_screen.dart';
 import 'roleplay_screen.dart';
 
@@ -62,6 +63,25 @@ class _PracticeScreenState extends State<PracticeScreen> {
     );
   }
 
+  void _openQaSet({LessonDifficulty? difficulty}) {
+    final items = difficulty == null
+        ? widget.controller.qaQuestions
+        : widget.controller.qaQuestions
+            .where((q) => q.difficulty == difficulty)
+            .toList();
+    Navigator.of(context).push(
+      buildSmoothRoute<void>(
+        QaActivityScreen(
+          controller: widget.controller,
+          title: difficulty == null
+              ? 'Q&A Activities'
+              : '${difficulty.label} Q&A',
+          questions: items,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -107,8 +127,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       ),
                       ButtonSegment(
                         value: 2,
-                        icon: Icon(Icons.bolt_outlined, size: 17),
-                        label: Text('Drills'),
+                        icon: Icon(Icons.quiz_outlined, size: 17),
+                        label: Text('Q&A'),
                       ),
                     ],
                     selected: {_modeIndex},
@@ -581,6 +601,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final doneCount = widget.controller.completedDrillsCount;
     final totalCount = widget.controller.drills.length;
+    final qaDone = widget.controller.completedQaCount;
+    final qaTotal = widget.controller.qaQuestions.length;
+    final qaAvg = widget.controller.averageQaScore.round();
 
     const icons = {
       DrillType.reframe: Icons.auto_fix_high_outlined,
@@ -601,6 +624,101 @@ class _PracticeScreenState extends State<PracticeScreen> {
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 30),
       children: [
         FadeSlideIn(
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: isDark
+                    ? const [Color(0xFF3E3557), Color(0xFF28223A)]
+                    : const [AppColors.accentPlum, Color(0xFF53436E)],
+              ),
+              borderRadius: BorderRadius.circular(AppRadii.xxl - 4),
+              boxShadow: AppShadows.hero(
+                AppColors.accentPlum,
+                theme.brightness,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  qaDone == 0
+                      ? '$qaTotal CONVERSATION QUESTIONS'
+                      : '$qaDone/$qaTotal ANSWERED · AVG SCORE $qaAvg',
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Answer & Get Feedback',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Answer real conversation questions in your own words for instant clarity, empathy, and confidence coaching.',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.88),
+                    fontSize: 13.5,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: () => _openQaSet(),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.accentPlum,
+                      ),
+                      icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                      label: const Text('Start Q&A session'),
+                    ),
+                    ...LessonDifficulty.values.map(
+                      (level) => OutlinedButton(
+                        onPressed: () => _openQaSet(difficulty: level),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: BorderSide(
+                            color: Colors.white.withValues(alpha: 0.35),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                        ),
+                        child: Text(level.label),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          'Quick Choice Drills',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 10),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 40),
           child: Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(

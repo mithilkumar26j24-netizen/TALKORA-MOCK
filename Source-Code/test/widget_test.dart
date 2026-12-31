@@ -527,4 +527,44 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Q&A activity accepts an answer and displays helpful feedback',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Practice'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Q&A'), findsOneWidget);
+    await tester.tap(find.text('Q&A'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Answer & Get Feedback'), findsOneWidget);
+    await tester.tap(find.text('Start Q&A session'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SITUATION'), findsOneWidget);
+    await tester.enterText(
+      find.byType(TextField),
+      'Good morning! The flowers in the lobby look so bright today. Have you lived here long?',
+    );
+    await tester.tap(find.text('Submit & get feedback'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Sample strong answer'),
+      220,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Sample strong answer'), findsOneWidget);
+    expect(controller.completedQaCount, 1);
+
+    controller.dispose();
+  });
 }

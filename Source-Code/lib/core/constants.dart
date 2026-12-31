@@ -11,6 +11,7 @@ abstract final class AppConstants {
   static const int xpPerDrill = 15;
   static const int xpPerDailyTopic = 25;
   static const int xpPerGuidedPractice = 45;
+  static const int xpPerQaAnswer = 20;
   static const int xpPerLevel = 200;
 
   static const List<int> dailyGoalOptions = [1, 2, 3, 5];

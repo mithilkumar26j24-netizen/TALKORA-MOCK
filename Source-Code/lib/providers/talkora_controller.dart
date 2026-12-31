@@ -5,12 +5,14 @@ import '../data/daily_topics_data.dart';
 import '../data/example_conversations_data.dart';
 import '../data/guided_practice_data.dart';
 import '../data/lessons_data.dart';
+import '../data/qa_activities_data.dart';
 import '../data/scenarios_data.dart';
 import '../models/auth_user.dart';
 import '../models/daily_topic.dart';
 import '../models/guided_practice.dart';
 import '../models/lesson.dart';
 import '../models/progress.dart';
+import '../models/qa_activity.dart';
 import '../models/scenario.dart';
 import '../models/search_result.dart';
 import '../services/auth_service.dart';
@@ -39,6 +41,7 @@ class TalkoraController extends ChangeNotifier {
   List<RoleplayScenario> get scenarios => kScenarios;
   List<DrillItem> get drills => kDrills;
   List<GuidedConversation> get guidedConversations => kGuidedConversations;
+  List<QaQuestion> get qaQuestions => kQaQuestions;
   List<DailyConversationTopic> get dailyTopics => kDailyTopics;
 
   ExampleConversation? exampleConversationForLesson(String lessonId) =>
@@ -94,10 +97,30 @@ class TalkoraController extends ChangeNotifier {
   int get completedLessonsCount => _progress.completedLessonIds.length;
   int get completedDrillsCount => _progress.completedDrillIds.length;
   int get completedGuidedCount => _progress.completedGuidedIds.length;
+  int get completedQaCount => _progress.qaHistory.length;
   int get practiceSessionsCount => _progress.sessionHistory.length;
 
   bool isGuidedCompleted(String id) =>
       _progress.completedGuidedIds.contains(id);
+
+  QaAttemptRecord? qaAttemptForQuestion(String questionId) {
+    for (final entry in _progress.qaHistory) {
+      if (entry.questionId == questionId) return entry;
+    }
+    return null;
+  }
+
+  bool isQaCompleted(String questionId) =>
+      qaAttemptForQuestion(questionId) != null;
+
+  double get averageQaScore {
+    if (_progress.qaHistory.isEmpty) return 0;
+    final total = _progress.qaHistory.fold<int>(
+      0,
+      (sum, entry) => sum + entry.overallScore,
+    );
+    return total / _progress.qaHistory.length;
+  }
 
   List<Lesson> get recommendedLessons {
     final interestTokens = _progress.interests
@@ -645,6 +668,41 @@ class TalkoraController extends ChangeNotifier {
     notifyListeners();
     await _storage.saveProgress(_progress);
     return !alreadyDone;
+  }
+
+  Future<bool> submitQaAnswer({
+    required QaQuestion question,
+    required String answer,
+    required int overallScore,
+  }) async {
+    final updated = List<QaAttemptRecord>.from(_progress.qaHistory);
+    final existingIndex =
+        updated.indexWhere((entry) => entry.questionId == question.id);
+    final isFirstTime = existingIndex < 0;
+
+    final record = QaAttemptRecord(
+      questionId: question.id,
+      answer: answer.trim(),
+      overallScore: overallScore,
+      answeredAt: DateTime.now(),
+    );
+
+    if (existingIndex >= 0) {
+      updated[existingIndex] = record;
+    } else {
+      updated.insert(0, record);
+    }
+
+    final xpGain = isFirstTime ? AppConstants.xpPerQaAnswer : 5;
+    final nextProgress = _progress.copyWith(
+      qaHistory: updated,
+      xp: _progress.xp + xpGain,
+    );
+    _progress = isFirstTime ? _applyActivity(nextProgress) : nextProgress;
+
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+    return isFirstTime;
   }
 
   Future<void> recordPracticeSession(PracticeSessionRecord record) async {
