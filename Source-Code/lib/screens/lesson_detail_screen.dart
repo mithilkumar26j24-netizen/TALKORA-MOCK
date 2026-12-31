@@ -82,7 +82,19 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(lesson.category.label),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(lesson.track.label),
+            Text(
+              lesson.category.label,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             onPressed: () async {

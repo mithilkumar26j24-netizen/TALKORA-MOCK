@@ -6,6 +6,7 @@ const List<Lesson> kLessons = [
     title: 'Warm Openings & Effortless Small Talk',
     subtitle: 'Move past awkward weather talk with genuine curiosity',
     category: LessonCategory.dailyLife,
+    track: LearningTrack.conversationTechniques,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 5,
     summary:
@@ -71,6 +72,7 @@ const List<Lesson> kLessons = [
     title: 'Active Listening & Reflecting Back',
     subtitle: 'Make people feel truly heard before you offer advice',
     category: LessonCategory.social,
+    track: LearningTrack.communicationSkills,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 6,
     summary:
@@ -120,6 +122,7 @@ const List<Lesson> kLessons = [
     title: 'Making Clear, Confident Requests',
     subtitle: 'Ask for time, help, or deadlines without over-apologizing',
     category: LessonCategory.workplace,
+    track: LearningTrack.communicationSkills,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 5,
     summary:
@@ -170,6 +173,7 @@ const List<Lesson> kLessons = [
     title: 'Disagreeing Calmly Without Friction',
     subtitle: 'Hold your perspective while keeping the relationship strong',
     category: LessonCategory.social,
+    track: LearningTrack.conversationTechniques,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 7,
     summary:
@@ -219,6 +223,7 @@ const List<Lesson> kLessons = [
     title: 'Giving Feedback People Actually Hear',
     subtitle: 'Use the Observation–Impact–Next Step structure',
     category: LessonCategory.workplace,
+    track: LearningTrack.communicationSkills,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 6,
     summary:
@@ -268,6 +273,7 @@ const List<Lesson> kLessons = [
     title: 'Explain Complex Ideas Simply',
     subtitle: 'Hook attention with headlines, analogies, and pauses',
     category: LessonCategory.speaking,
+    track: LearningTrack.speakingConfidently,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 6,
     summary:
@@ -317,6 +323,7 @@ const List<Lesson> kLessons = [
     title: 'Saying No With Kindness & Firmness',
     subtitle: 'Protect your focus without burning goodwill',
     category: LessonCategory.social,
+    track: LearningTrack.communicationSkills,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 5,
     summary:
@@ -356,6 +363,7 @@ const List<Lesson> kLessons = [
     title: 'Tell Memorable 60-Second Stories',
     subtitle: 'Turn everyday moments into engaging points in interviews & talks',
     category: LessonCategory.speaking,
+    track: LearningTrack.speakingConfidently,
     difficulty: LessonDifficulty.advanced,
     durationMinutes: 7,
     summary:
@@ -401,6 +409,7 @@ const List<Lesson> kLessons = [
     title: 'Speaking Up in Class & Study Groups',
     subtitle: 'Ask sharp questions and build on ideas without overthinking',
     category: LessonCategory.education,
+    track: LearningTrack.conversationTechniques,
     difficulty: LessonDifficulty.beginner,
     durationMinutes: 4,
     summary:
@@ -450,6 +459,7 @@ const List<Lesson> kLessons = [
     title: 'Answering Behavioral Questions Clearly',
     subtitle: 'Structure confident interview stories with STAR in under two minutes',
     category: LessonCategory.interviews,
+    track: LearningTrack.conversationTechniques,
     difficulty: LessonDifficulty.intermediate,
     durationMinutes: 5,
     summary:
@@ -492,6 +502,102 @@ const List<Lesson> kLessons = [
       ],
       correctIndex: 1,
       explanation: 'Interviewers hire based on how you think, act, and deliver outcomes under real constraints.',
+    ),
+  ),
+  Lesson(
+    id: 'speaking_drop_fillers',
+    title: 'Eliminating Filler Words & Hedging',
+    subtitle: 'Swap "um", "like", and "kind of" for clean pauses and direct openings',
+    category: LessonCategory.speaking,
+    track: LearningTrack.speakingConfidently,
+    difficulty: LessonDifficulty.beginner,
+    durationMinutes: 4,
+    summary:
+        'Build awareness of weak verbal habits and replace them with short, steady pauses that project immediate confidence.',
+    xpReward: 50,
+    steps: [
+      LessonStep(
+        title: 'Catch Soft Hedges Before Your Main Point',
+        body:
+            'Words like "just", "maybe", and "sort of" often slip out when we worry about sounding pushy. Removing just one hedge sharpens your message while keeping your tone warm.',
+        takeaway: 'Kindness lives in your tone, not in weakening your phrasing.',
+        comparison: PhraseComparison(
+          insteadOf: 'I just sort of feel like maybe we could delay the review by a day?',
+          trySaying: 'I recommend moving the review to Thursday so everyone can test the latest draft.',
+          whyItWorks: 'Direct openings sound calm, helpful, and self-assured without feeling demanding.',
+        ),
+        keyPhrases: [
+          'Here is what I recommend...',
+          'My takeaway from this is...',
+          'Let me pause for one second to phrase that cleanly.',
+        ],
+      ),
+      LessonStep(
+        title: 'Use a Clean Breath Between Ideas',
+        body:
+            'When you reach the end of a sentence, close your mouth, breathe once, and begin the next thought. To the listener, a one-second pause sounds thoughtful — never awkward.',
+        takeaway: 'A short silent pause beats rushing into an "um" every time.',
+        keyPhrases: [
+          'That is a great question — here is how I see it.',
+          'There are two parts to this. First...',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'What is the most effective replacement for "um" when thinking mid-sentence?',
+      options: [
+        'Speaking faster until the next word appears.',
+        'A brief, relaxed silent pause and one steady breath.',
+        'Adding "like" or "basically" to fill the gap.',
+      ],
+      correctIndex: 1,
+      explanation: 'A calm silent pause gives your listener time to absorb your point and projects quiet confidence.',
+    ),
+  ),
+  Lesson(
+    id: 'speaking_voice_presence',
+    title: 'Speaking With Calm Presence & Pacing',
+    subtitle: 'Control breath, tempo, and emphasis so people want to listen',
+    category: LessonCategory.speaking,
+    track: LearningTrack.speakingConfidently,
+    difficulty: LessonDifficulty.intermediate,
+    durationMinutes: 5,
+    summary:
+        'Use grounded pacing, key-word emphasis, and strong first sentences to sound steady in meetings, talks, and interviews.',
+    xpReward: 55,
+    steps: [
+      LessonStep(
+        title: 'Slow Your Opening Sentence by 15%',
+        body:
+            'Adrenaline speeds up the first ten seconds of any answer. Deliberately slowing your opening line calms your nerves and signals authority immediately.',
+        takeaway: 'How you start sets the pace for the whole room.',
+        comparison: PhraseComparison(
+          insteadOf: 'Hi-everyone-thanks-for-joining-I-wanted-to-quickly-jump-into-this-update.',
+          trySaying: 'Thanks for making time today. Here is the one update that matters most right now.',
+          whyItWorks: 'Measured pacing draws listeners in and gives your main point space to land.',
+        ),
+      ),
+      LessonStep(
+        title: 'Emphasize One Key Word per Sentence',
+        body:
+            'Flat delivery happens when every word carries the same weight. Pick the single most important noun or verb in each sentence and lift it slightly.',
+        takeaway: 'Natural contrast keeps listeners engaged without sounding theatrical.',
+        keyPhrases: [
+          'The key shift we made was...',
+          'What matters most here is...',
+          'Here is the simplest next step.',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Which habit most quickly calms nervous speaking at the start of a talk?',
+      options: [
+        'Rushing through the intro to reach the main slides.',
+        'Deliberately slowing down your very first sentence after a steady breath.',
+        'Memorizing every word of your talk verbatim.',
+      ],
+      correctIndex: 1,
+      explanation: 'Slowing your first sentence lowers adrenaline and helps your natural voice settle in.',
     ),
   ),
 ];

@@ -48,6 +48,34 @@ enum LessonCategory {
   final Color color;
 }
 
+enum LearningTrack {
+  communicationSkills(
+    'Communication Skills',
+    'Clarity, active listening, calm feedback, and respectful boundaries',
+    Icons.hearing_outlined,
+    AppColors.accentBlue,
+  ),
+  conversationTechniques(
+    'Conversation Techniques',
+    'Warm openings, follow-ups, class dialogue, and interview structure',
+    Icons.forum_outlined,
+    AppColors.primary,
+  ),
+  speakingConfidently(
+    'Speaking Confidently',
+    'Storytelling, removing filler words, pacing, and vocal presence',
+    Icons.record_voice_over_outlined,
+    AppColors.accentGold,
+  );
+
+  const LearningTrack(this.label, this.description, this.icon, this.color);
+
+  final String label;
+  final String description;
+  final IconData icon;
+  final Color color;
+}
+
 enum LessonDifficulty {
   beginner('Beginner'),
   intermediate('Intermediate'),
@@ -106,6 +134,7 @@ class Lesson {
     required this.title,
     required this.subtitle,
     required this.category,
+    required this.track,
     required this.difficulty,
     required this.durationMinutes,
     required this.summary,
@@ -118,6 +147,7 @@ class Lesson {
   final String title;
   final String subtitle;
   final LessonCategory category;
+  final LearningTrack track;
   final LessonDifficulty difficulty;
   final int durationMinutes;
   final String summary;

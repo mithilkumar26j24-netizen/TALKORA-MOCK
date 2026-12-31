@@ -245,4 +245,55 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Learn section displays all three structured learning tracks',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Learning Tracks'), findsOneWidget);
+    expect(find.text('Browse All'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Communication Skills'),
+      220,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Communication Skills'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Conversation Techniques'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Conversation Techniques'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Speaking Confidently'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Speaking Confidently'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Eliminating Filler Words & Hedging'),
+      180,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Eliminating Filler Words & Hedging'), findsOneWidget);
+
+    await tester.tap(find.text('Browse All'));
+    await tester.pumpAndSettle();
+    expect(find.text('All tracks'), findsOneWidget);
+
+    controller.dispose();
+  });
 }

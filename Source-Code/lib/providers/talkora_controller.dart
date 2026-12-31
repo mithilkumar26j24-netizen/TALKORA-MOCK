@@ -234,6 +234,34 @@ class TalkoraController extends ChangeNotifier {
   List<DailyConversationTopic> dailyTopicsInCategory(LessonCategory category) =>
       kDailyTopics.where((topic) => topic.category == category).toList();
 
+  List<Lesson> lessonsInTrack(LearningTrack track) {
+    final items = kLessons.where((lesson) => lesson.track == track).toList();
+    items.sort(
+      (a, b) => a.difficulty.index.compareTo(b.difficulty.index),
+    );
+    return items;
+  }
+
+  int completedLessonsInTrack(LearningTrack track) => lessonsInTrack(track)
+      .where((lesson) => _progress.completedLessonIds.contains(lesson.id))
+      .length;
+
+  double trackProgress(LearningTrack track) {
+    final items = lessonsInTrack(track);
+    if (items.isEmpty) return 0;
+    return (completedLessonsInTrack(track) / items.length).clamp(0.0, 1.0);
+  }
+
+  Lesson? nextLessonInTrack(LearningTrack track) {
+    final items = lessonsInTrack(track);
+    for (final lesson in items) {
+      if (!_progress.completedLessonIds.contains(lesson.id)) {
+        return lesson;
+      }
+    }
+    return items.isNotEmpty ? items.first : null;
+  }
+
   DateTime dateForDailyTopic(
     DailyConversationTopic topic, {
     DateTime? referenceDate,
@@ -286,7 +314,7 @@ class TalkoraController extends ChangeNotifier {
           .map((s) => '${s.title} ${s.takeaway} ${s.keyPhrases.join(' ')}')
           .join(' ');
       final haystack =
-          '${lesson.title} ${lesson.subtitle} ${lesson.summary} ${lesson.category.label} ${lesson.difficulty.label} $stepText'
+          '${lesson.title} ${lesson.subtitle} ${lesson.summary} ${lesson.category.label} ${lesson.track.label} ${lesson.difficulty.label} $stepText'
               .toLowerCase();
       if (matchesAll(haystack)) {
         matchedLessons.add((item: lesson, score: scoreItem(lesson.title, haystack)));
