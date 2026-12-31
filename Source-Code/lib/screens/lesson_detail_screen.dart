@@ -29,10 +29,17 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
   bool _checkSubmitted = false;
   bool _firstTimeCompleted = false;
   bool _savedCompletion = false;
+  bool _showExplanations = true;
 
-  int get _checkPageIndex => widget.lesson.steps.length;
-  int get _summaryPageIndex => widget.lesson.steps.length + 1;
-  int get _totalInteractivePages => widget.lesson.steps.length + 1;
+  ExampleConversation? get _example =>
+      widget.controller.exampleConversationForLesson(widget.lesson.id);
+  bool get _hasExample => _example != null;
+
+  int get _examplePageIndex => widget.lesson.steps.length;
+  int get _checkPageIndex =>
+      widget.lesson.steps.length + (_hasExample ? 1 : 0);
+  int get _summaryPageIndex => _checkPageIndex + 1;
+  int get _totalInteractivePages => _checkPageIndex + 1;
 
   double get _progressRatio {
     if (_pageIndex >= _summaryPageIndex) return 1.0;
@@ -136,11 +143,13 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             ),
           );
         },
-        child: _pageIndex < _checkPageIndex
+        child: _pageIndex < widget.lesson.steps.length
             ? _buildStepView(context, lesson.steps[_pageIndex], _pageIndex)
-            : _pageIndex == _checkPageIndex
-                ? _buildCheckView(context, lesson.checkQuestion)
-                : _buildSummaryView(context),
+            : (_hasExample && _pageIndex == _examplePageIndex)
+                ? _buildExampleConversationView(context, _example!)
+                : _pageIndex == _checkPageIndex
+                    ? _buildCheckView(context, lesson.checkQuestion)
+                    : _buildSummaryView(context),
       ),
       bottomNavigationBar: _pageIndex == _summaryPageIndex
           ? SafeArea(
@@ -171,13 +180,17 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                             ? null
                             : _goNext,
                         child: Text(
-                          _pageIndex < _checkPageIndex - 1
+                          _pageIndex < widget.lesson.steps.length - 1
                               ? 'Next step'
-                              : _pageIndex == _checkPageIndex - 1
-                                  ? 'Try quick check'
-                                  : _checkSubmitted
-                                      ? 'Complete lesson'
-                                      : 'Check answer',
+                              : (_hasExample &&
+                                      _pageIndex ==
+                                          widget.lesson.steps.length - 1)
+                                  ? 'Example conversation'
+                                  : _pageIndex < _checkPageIndex
+                                      ? 'Try quick check'
+                                      : _checkSubmitted
+                                          ? 'Complete lesson'
+                                          : 'Check answer',
                         ),
                       ),
                     ),
@@ -515,6 +528,211 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     );
   }
 
+  Widget _buildExampleConversationView(
+    BuildContext context,
+    ExampleConversation example,
+  ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final lesson = widget.lesson;
+    final firstColor = isDark ? AppColors.primaryLight : AppColors.primary;
+    final secondColor = isDark ? AppColors.secondaryLight : AppColors.secondary;
+
+    return ListView(
+      key: const ValueKey('example_conversation'),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'EXAMPLE CONVERSATION',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.9,
+                ),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: () =>
+                  setState(() => _showExplanations = !_showExplanations),
+              icon: Icon(
+                _showExplanations
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                size: 16,
+              ),
+              label: Text(_showExplanations ? 'Hide notes' : 'Show notes'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'See it in action',
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          example.setting,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _SpeakerBadge(
+              label: example.firstSpeakerRole,
+              color: firstColor,
+            ),
+            _SpeakerBadge(
+              label: example.secondSpeakerRole,
+              color: secondColor,
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        ...example.lines.map((line) {
+          final isFirst = line.isFirstSpeaker;
+          final accent = isFirst ? firstColor : secondColor;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Align(
+              alignment:
+                  isFirst ? Alignment.centerLeft : Alignment.centerRight,
+              child: FractionallySizedBox(
+                widthFactor: 0.94,
+                child: Column(
+                  crossAxisAlignment: isFirst
+                      ? CrossAxisAlignment.start
+                      : CrossAxisAlignment.end,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: isDark ? 0.16 : 0.08),
+                        borderRadius: BorderRadius.only(
+                          topLeft: const Radius.circular(AppRadii.lg),
+                          topRight: const Radius.circular(AppRadii.lg),
+                          bottomLeft:
+                              Radius.circular(isFirst ? 4 : AppRadii.lg),
+                          bottomRight:
+                              Radius.circular(isFirst ? AppRadii.lg : 4),
+                        ),
+                        border: Border.all(
+                          color: accent.withValues(alpha: isDark ? 0.3 : 0.2),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            line.speaker,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: accent,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '"${line.text}"',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              height: 1.46,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_showExplanations) ...[
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerHighest.withValues(
+                            alpha: isDark ? 0.55 : 0.7,
+                          ),
+                          borderRadius: BorderRadius.circular(AppRadii.sm + 2),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.lightbulb_outline_rounded,
+                              size: 14,
+                              color: colors.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                line.explanation,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                  height: 1.38,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
+        if (example.usefulPhrases.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(
+            'Useful phrases from this conversation',
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Copy or bookmark any line straight into your phrasebook.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...example.usefulPhrases.map(
+            (phrase) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: PhraseCard(
+                phrase: phrase,
+                subtitle: lesson.title,
+                saved: widget.controller.isPhraseSaved(phrase),
+                onCopy: () => _copyPhrase(phrase),
+                onToggleSave: () async {
+                  await widget.controller.toggleSavedPhrase(
+                    phrase: phrase,
+                    context: 'Example: ${lesson.title}',
+                    category: lesson.category.label,
+                  );
+                  if (mounted) setState(() {});
+                },
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _buildSummaryView(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -646,6 +864,51 @@ class _ComparisonBlock extends StatelessWidget {
                       ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SpeakerBadge extends StatelessWidget {
+  const _SpeakerBadge({
+    required this.label,
+    required this.color,
+  });
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: isDark ? 0.18 : 0.1),
+        borderRadius: AppRadii.pillRadius,
+        border: Border.all(color: color.withValues(alpha: 0.24)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: color,
             ),
           ),
         ],

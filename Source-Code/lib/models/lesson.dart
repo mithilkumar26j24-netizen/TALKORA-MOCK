@@ -128,6 +128,36 @@ class LessonStep {
   final List<String> keyPhrases;
 }
 
+class ExampleDialogueLine {
+  const ExampleDialogueLine({
+    required this.speaker,
+    required this.text,
+    required this.explanation,
+    this.isFirstSpeaker = true,
+  });
+
+  final String speaker;
+  final String text;
+  final String explanation;
+  final bool isFirstSpeaker;
+}
+
+class ExampleConversation {
+  const ExampleConversation({
+    required this.setting,
+    required this.firstSpeakerRole,
+    required this.secondSpeakerRole,
+    required this.lines,
+    required this.usefulPhrases,
+  });
+
+  final String setting;
+  final String firstSpeakerRole;
+  final String secondSpeakerRole;
+  final List<ExampleDialogueLine> lines;
+  final List<String> usefulPhrases;
+}
+
 class Lesson {
   const Lesson({
     required this.id,

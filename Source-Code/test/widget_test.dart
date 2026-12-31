@@ -396,4 +396,55 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Lesson detail displays example conversation with notes and phrases',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Greetings'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Greetings'));
+    await tester.tap(find.text('Greetings'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Next step'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Example conversation'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('EXAMPLE CONVERSATION'), findsOneWidget);
+    expect(find.text('See it in action'), findsOneWidget);
+    expect(find.text('Hide notes'), findsOneWidget);
+    expect(find.text('Zoe'), findsWidgets);
+    expect(find.text('Ravi'), findsWidgets);
+
+    await tester.tap(find.text('Hide notes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Show notes'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Useful phrases from this conversation'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.text('Useful phrases from this conversation'),
+      findsOneWidget,
+    );
+
+    controller.dispose();
+  });
 }

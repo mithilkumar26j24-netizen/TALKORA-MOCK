@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../data/daily_topics_data.dart';
+import '../data/example_conversations_data.dart';
 import '../data/lessons_data.dart';
 import '../data/scenarios_data.dart';
 import '../models/auth_user.dart';
@@ -36,6 +37,9 @@ class TalkoraController extends ChangeNotifier {
   List<RoleplayScenario> get scenarios => kScenarios;
   List<DrillItem> get drills => kDrills;
   List<DailyConversationTopic> get dailyTopics => kDailyTopics;
+
+  ExampleConversation? exampleConversationForLesson(String lessonId) =>
+      kExampleConversations[lessonId];
 
   DailyConversationTopic dailyTopicForDate(DateTime date) =>
       getDailyTopicForDate(date);
