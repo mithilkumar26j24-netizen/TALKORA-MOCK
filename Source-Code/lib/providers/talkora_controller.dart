@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
+import '../data/ai_partner_topics_data.dart';
 import '../data/daily_topics_data.dart';
 import '../data/example_conversations_data.dart';
 import '../data/guided_practice_data.dart';
 import '../data/lessons_data.dart';
 import '../data/qa_activities_data.dart';
 import '../data/scenarios_data.dart';
+import '../models/ai_partner.dart';
 import '../models/auth_user.dart';
 import '../models/daily_topic.dart';
 import '../models/guided_practice.dart';
@@ -42,6 +44,7 @@ class TalkoraController extends ChangeNotifier {
   List<DrillItem> get drills => kDrills;
   List<GuidedConversation> get guidedConversations => kGuidedConversations;
   List<QaQuestion> get qaQuestions => kQaQuestions;
+  List<AiPartnerTopic> get aiPartnerTopics => kAiPartnerTopics;
   List<DailyConversationTopic> get dailyTopics => kDailyTopics;
 
   ExampleConversation? exampleConversationForLesson(String lessonId) =>
@@ -703,6 +706,39 @@ class TalkoraController extends ChangeNotifier {
     notifyListeners();
     await _storage.saveProgress(_progress);
     return isFirstTime;
+  }
+
+  Future<void> recordAiPartnerSession({
+    required AiPartnerTopic topic,
+    required int turnsCompleted,
+    required int clarityScore,
+    required int empathyScore,
+    required int confidenceScore,
+  }) async {
+    final overall = ((clarityScore + empathyScore + confidenceScore) / 3).round();
+    final record = PracticeSessionRecord(
+      id: 'ai_${DateTime.now().microsecondsSinceEpoch}',
+      scenarioId: topic.id,
+      scenarioTitle: 'AI Partner: ${topic.title}',
+      categoryLabel: topic.category.label,
+      overallScore: overall,
+      clarityScore: clarityScore,
+      empathyScore: empathyScore,
+      confidenceScore: confidenceScore,
+      turnsCompleted: turnsCompleted,
+      completedAt: DateTime.now(),
+      usedCustomReplies: true,
+    );
+    final updatedHistory = [record, ..._progress.sessionHistory];
+    final capped = updatedHistory.take(40).toList();
+    _progress = _applyActivity(
+      _progress.copyWith(
+        sessionHistory: capped,
+        xp: _progress.xp + AppConstants.xpPerAiPartnerSession,
+      ),
+    );
+    notifyListeners();
+    await _storage.saveProgress(_progress);
   }
 
   Future<void> recordPracticeSession(PracticeSessionRecord record) async {

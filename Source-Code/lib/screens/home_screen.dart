@@ -13,6 +13,7 @@ import '../widgets/motion.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/section_header.dart';
 import '../widgets/talkora_logo.dart';
+import 'ai_partner_screen.dart';
 import 'category_detail_screen.dart';
 import 'daily_topic_screen.dart';
 import 'lesson_detail_screen.dart';
@@ -90,6 +91,14 @@ class HomeScreen extends StatelessWidget {
     Navigator.of(context).push(
       buildSmoothRoute<void>(
         SearchScreen(controller: controller),
+      ),
+    );
+  }
+
+  void _openAiPartner(BuildContext context) {
+    Navigator.of(context).push(
+      buildSmoothRoute<void>(
+        AiPartnerScreen(controller: controller),
       ),
     );
   }
@@ -643,6 +652,20 @@ class HomeScreen extends StatelessWidget {
                             size: 17,
                           ),
                           label: const Text('Practice'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => _openAiPartner(context),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.36),
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.auto_awesome_outlined,
+                            size: 17,
+                          ),
+                          label: const Text('AI partner'),
                         ),
                       ],
                     ),

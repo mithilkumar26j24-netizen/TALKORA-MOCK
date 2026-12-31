@@ -567,4 +567,49 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('AI conversation partner chats on selected topic with suggestions',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Practice'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('AI Conversation Partner'), findsOneWidget);
+    await tester.tap(find.text('AI Conversation Partner'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Practice freely on any topic'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Everyday Small Talk & Greetings'),
+      220,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Everyday Small Talk & Greetings'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byType(TextField),
+      'um my week was maybe kind of busy, how are you?',
+    );
+    await tester.tap(find.byTooltip('Send message'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Try saying instead'), findsOneWidget);
+
+    await tester.tap(find.text('Finish'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Session Summary'), findsOneWidget);
+    expect(controller.practiceSessionsCount, 1);
+
+    controller.dispose();
+  });
 }

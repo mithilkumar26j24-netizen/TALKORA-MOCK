@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/category_badge.dart';
 import '../widgets/motion.dart';
+import 'ai_partner_screen.dart';
 import 'guided_practice_screen.dart';
 import 'qa_activity_screen.dart';
 import 'quick_drill_screen.dart';
@@ -82,6 +83,14 @@ class _PracticeScreenState extends State<PracticeScreen> {
     );
   }
 
+  void _openAiPartner() {
+    Navigator.of(context).push(
+      buildSmoothRoute<void>(
+        AiPartnerScreen(controller: widget.controller),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -110,7 +119,67 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     color: colors.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                PressableCard(
+                  onTap: _openAiPartner,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  color: colors.primary.withValues(
+                    alpha: theme.brightness == Brightness.dark ? 0.16 : 0.07,
+                  ),
+                  borderColor: colors.primary.withValues(alpha: 0.28),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(
+                            alpha: theme.brightness == Brightness.dark
+                                ? 0.28
+                                : 0.14,
+                          ),
+                          borderRadius: BorderRadius.circular(AppRadii.sm + 2),
+                        ),
+                        child: Icon(
+                          Icons.auto_awesome_outlined,
+                          size: 19,
+                          color: colors.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'AI Conversation Partner',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              'Chat on any topic & get instant phrasing suggestions',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 18,
+                        color: colors.primary,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
                 SizedBox(
                   width: double.infinity,
                   child: SegmentedButton<int>(
