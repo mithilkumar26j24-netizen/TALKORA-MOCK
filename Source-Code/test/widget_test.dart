@@ -690,4 +690,56 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Learning history and notes screen saves and pins a conversation note',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.completeLesson(controller.lessons.first);
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Progress'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Learning history & notes'),
+      220,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Learning history & notes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Learning History & Notes'), findsOneWidget);
+    expect(find.text(controller.lessons.first.title), findsOneWidget);
+
+    await tester.tap(find.textContaining('Notes ('));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add note'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Title'),
+      'Great opener',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Notes & takeaways'),
+      'Ask what surprised them most.',
+    );
+    await tester.tap(find.text('Save note'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Great opener'), findsOneWidget);
+    expect(controller.sortedConversationNotes.length, 1);
+
+    await tester.tap(find.byTooltip('Pin note'));
+    await tester.pumpAndSettle();
+    expect(controller.sortedConversationNotes.first.isPinned, isTrue);
+
+    controller.dispose();
+  });
 }

@@ -15,6 +15,7 @@ import '../models/auth_user.dart';
 import '../models/challenge.dart';
 import '../models/daily_topic.dart';
 import '../models/guided_practice.dart';
+import '../models/learning_history.dart';
 import '../models/lesson.dart';
 import '../models/progress.dart';
 import '../models/qa_activity.dart';
@@ -748,6 +749,39 @@ class TalkoraController extends ChangeNotifier {
     await _storage.saveProgress(_progress);
   }
 
+  List<LearningHistoryItem> get learningHistory => _progress.learningHistory;
+
+  List<ConversationNote> get sortedConversationNotes {
+    final notes = List<ConversationNote>.from(_progress.conversationNotes);
+    notes.sort((a, b) {
+      if (a.isPinned != b.isPinned) {
+        return a.isPinned ? -1 : 1;
+      }
+      return b.updatedAt.compareTo(a.updatedAt);
+    });
+    return notes;
+  }
+
+  TalkoraProgress _appendHistory(
+    TalkoraProgress base, {
+    required HistoryEntryType type,
+    required String title,
+    required String subtitle,
+    required int xpEarned,
+    DateTime? completedAt,
+  }) {
+    final item = LearningHistoryItem(
+      id: 'hist_${DateTime.now().microsecondsSinceEpoch}_${base.learningHistory.length}',
+      type: type,
+      title: title,
+      subtitle: subtitle,
+      xpEarned: xpEarned,
+      completedAt: completedAt ?? DateTime.now(),
+    );
+    final updated = [item, ...base.learningHistory].take(100).toList();
+    return base.copyWith(learningHistory: updated);
+  }
+
   Future<bool> completeLesson(Lesson lesson) async {
     final alreadyCompleted = _progress.completedLessonIds.contains(lesson.id);
     final updatedLessons = List<String>.from(_progress.completedLessonIds);
@@ -755,12 +789,17 @@ class TalkoraController extends ChangeNotifier {
       updatedLessons.add(lesson.id);
     }
     final xpGain = alreadyCompleted ? 10 : lesson.xpReward;
-    _progress = _applyActivity(
+    final withHistory = _appendHistory(
       _progress.copyWith(
         completedLessonIds: updatedLessons,
         xp: _progress.xp + xpGain,
       ),
+      type: HistoryEntryType.lesson,
+      title: lesson.title,
+      subtitle: '${lesson.category.label} · ${lesson.difficulty.label}',
+      xpEarned: xpGain,
     );
+    _progress = _applyActivity(withHistory);
     notifyListeners();
     await _storage.saveProgress(_progress);
     return !alreadyCompleted;
@@ -775,12 +814,20 @@ class TalkoraController extends ChangeNotifier {
     final xpGain = correct
         ? (alreadyDone ? 5 : AppConstants.xpPerDrill)
         : 3;
-    _progress = _applyActivity(
-      _progress.copyWith(
-        completedDrillIds: updatedDrills,
-        xp: _progress.xp + xpGain,
-      ),
+    var next = _progress.copyWith(
+      completedDrillIds: updatedDrills,
+      xp: _progress.xp + xpGain,
     );
+    if (correct) {
+      next = _appendHistory(
+        next,
+        type: HistoryEntryType.activity,
+        title: drill.type.label,
+        subtitle: '${drill.category.label} · Quick drill',
+        xpEarned: xpGain,
+      );
+    }
+    _progress = _applyActivity(next);
     notifyListeners();
     await _storage.saveProgress(_progress);
     return correct && !alreadyDone;
@@ -795,12 +842,17 @@ class TalkoraController extends ChangeNotifier {
       updated.add(conversation.id);
     }
     final xpGain = alreadyDone ? 10 : conversation.xpReward;
-    _progress = _applyActivity(
+    final withHistory = _appendHistory(
       _progress.copyWith(
         completedGuidedIds: updated,
         xp: _progress.xp + xpGain,
       ),
+      type: HistoryEntryType.practice,
+      title: conversation.title,
+      subtitle: '${conversation.category.label} · Guided Q&A',
+      xpEarned: xpGain,
     );
+    _progress = _applyActivity(withHistory);
     notifyListeners();
     await _storage.saveProgress(_progress);
     return !alreadyDone;
@@ -830,11 +882,22 @@ class TalkoraController extends ChangeNotifier {
     }
 
     final xpGain = isFirstTime ? AppConstants.xpPerQaAnswer : 5;
-    final nextProgress = _progress.copyWith(
+    var nextProgress = _progress.copyWith(
       qaHistory: updated,
       xp: _progress.xp + xpGain,
     );
-    _progress = isFirstTime ? _applyActivity(nextProgress) : nextProgress;
+    if (isFirstTime) {
+      nextProgress = _appendHistory(
+        nextProgress,
+        type: HistoryEntryType.activity,
+        title: question.focusSkill,
+        subtitle: '${question.category.label} · Q&A score $overallScore',
+        xpEarned: xpGain,
+      );
+      _progress = _applyActivity(nextProgress);
+    } else {
+      _progress = nextProgress;
+    }
 
     notifyListeners();
     await _storage.saveProgress(_progress);
@@ -864,12 +927,17 @@ class TalkoraController extends ChangeNotifier {
     );
     final updatedHistory = [record, ..._progress.sessionHistory];
     final capped = updatedHistory.take(40).toList();
-    _progress = _applyActivity(
+    final withHistory = _appendHistory(
       _progress.copyWith(
         sessionHistory: capped,
         xp: _progress.xp + AppConstants.xpPerAiPartnerSession,
       ),
+      type: HistoryEntryType.practice,
+      title: 'AI Partner: ${topic.title}',
+      subtitle: '${topic.category.label} · Score $overall',
+      xpEarned: AppConstants.xpPerAiPartnerSession,
     );
+    _progress = _applyActivity(withHistory);
     notifyListeners();
     await _storage.saveProgress(_progress);
   }
@@ -913,12 +981,22 @@ class TalkoraController extends ChangeNotifier {
     final capped = updated.take(80).toList();
     final xpGain = completedNow ? challenge.xpReward : 10;
 
-    _progress = _applyActivity(
-      _progress.copyWith(
-        challengeRecords: capped,
-        xp: _progress.xp + xpGain,
-      ),
+    var next = _progress.copyWith(
+      challengeRecords: capped,
+      xp: _progress.xp + xpGain,
     );
+    if (completedNow) {
+      next = _appendHistory(
+        next,
+        type: HistoryEntryType.challenge,
+        title: challenge.title,
+        subtitle: '${challenge.cadence.label} · ${challenge.category.label}',
+        xpEarned: xpGain,
+        completedAt: reference,
+      );
+    }
+
+    _progress = _applyActivity(next);
 
     notifyListeners();
     await _storage.saveProgress(_progress);
@@ -928,12 +1006,18 @@ class TalkoraController extends ChangeNotifier {
   Future<void> recordPracticeSession(PracticeSessionRecord record) async {
     final updatedHistory = [record, ..._progress.sessionHistory];
     final capped = updatedHistory.take(40).toList();
-    _progress = _applyActivity(
+    final withHistory = _appendHistory(
       _progress.copyWith(
         sessionHistory: capped,
         xp: _progress.xp + AppConstants.xpPerRoleplay,
       ),
+      type: HistoryEntryType.practice,
+      title: record.scenarioTitle,
+      subtitle: '${record.categoryLabel} · Score ${record.overallScore}',
+      xpEarned: AppConstants.xpPerRoleplay,
+      completedAt: record.completedAt,
     );
+    _progress = _applyActivity(withHistory);
     notifyListeners();
     await _storage.saveProgress(_progress);
   }
@@ -970,15 +1054,100 @@ class TalkoraController extends ChangeNotifier {
     final capped = updatedHistory.take(60).toList();
     final xpGain = isFirstCompletion ? topic.xpReward : 5;
 
-    final nextProgress = _progress.copyWith(
+    var nextProgress = _progress.copyWith(
       dailyTopicHistory: capped,
       xp: _progress.xp + xpGain,
     );
-    _progress = isFirstCompletion ? _applyActivity(nextProgress) : nextProgress;
+    if (isFirstCompletion) {
+      nextProgress = _appendHistory(
+        nextProgress,
+        type: HistoryEntryType.activity,
+        title: topic.title,
+        subtitle: overallScore != null
+            ? 'Daily topic · Score $overallScore'
+            : 'Daily topic · ${topic.category.label}',
+        xpEarned: xpGain,
+      );
+      _progress = _applyActivity(nextProgress);
+    } else {
+      _progress = nextProgress;
+    }
 
     notifyListeners();
     await _storage.saveProgress(_progress);
     return isFirstCompletion;
+  }
+
+  Future<void> removeHistoryItem(String id) async {
+    final updated =
+        _progress.learningHistory.where((item) => item.id != id).toList();
+    _progress = _progress.copyWith(learningHistory: updated);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> addConversationNote({
+    required String title,
+    required String content,
+    required String category,
+  }) async {
+    final cleanedTitle = title.trim();
+    final cleanedContent = content.trim();
+    if (cleanedTitle.isEmpty && cleanedContent.isEmpty) return;
+
+    final now = DateTime.now();
+    final note = ConversationNote(
+      id: 'note_${now.microsecondsSinceEpoch}',
+      title: cleanedTitle.isEmpty ? 'Conversation note' : cleanedTitle,
+      content: cleanedContent,
+      category: category,
+      createdAt: now,
+      updatedAt: now,
+    );
+    final updated = [note, ..._progress.conversationNotes];
+    _progress = _progress.copyWith(conversationNotes: updated);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> updateConversationNote({
+    required String id,
+    required String title,
+    required String content,
+    required String category,
+  }) async {
+    final cleanedTitle = title.trim();
+    final cleanedContent = content.trim();
+    final updated = _progress.conversationNotes.map((note) {
+      if (note.id != id) return note;
+      return note.copyWith(
+        title: cleanedTitle.isEmpty ? note.title : cleanedTitle,
+        content: cleanedContent,
+        category: category,
+        updatedAt: DateTime.now(),
+      );
+    }).toList();
+    _progress = _progress.copyWith(conversationNotes: updated);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> togglePinConversationNote(String id) async {
+    final updated = _progress.conversationNotes.map((note) {
+      if (note.id != id) return note;
+      return note.copyWith(isPinned: !note.isPinned);
+    }).toList();
+    _progress = _progress.copyWith(conversationNotes: updated);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> removeConversationNote(String id) async {
+    final updated =
+        _progress.conversationNotes.where((note) => note.id != id).toList();
+    _progress = _progress.copyWith(conversationNotes: updated);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
   }
 
   Future<void> toggleSavedPhrase({

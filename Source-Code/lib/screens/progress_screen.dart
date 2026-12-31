@@ -10,6 +10,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/metric_tile.dart';
 import '../widgets/motion.dart';
 import '../widgets/section_header.dart';
+import 'learning_history_screen.dart';
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key, required this.controller});
@@ -309,6 +310,62 @@ class ProgressScreen extends StatelessWidget {
                   ],
                 );
               },
+            ),
+          ),
+          // Learning History & Notes Card
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 100),
+            child: PressableCard(
+              onTap: () => Navigator.of(context).push(
+                buildSmoothRoute<void>(
+                  LearningHistoryScreen(controller: controller),
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(
+                        alpha: isDark ? 0.22 : 0.11,
+                      ),
+                      borderRadius: BorderRadius.circular(AppRadii.sm + 2),
+                    ),
+                    child: Icon(
+                      Icons.history_edu_outlined,
+                      size: 20,
+                      color: colors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Learning history & notes',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          '${controller.learningHistory.length} logged · ${controller.sortedConversationNotes.length} saved notes',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 24),

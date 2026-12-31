@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'challenge.dart';
 import 'daily_topic.dart';
+import 'learning_history.dart';
 import 'lesson.dart';
 import 'qa_activity.dart';
 
@@ -81,6 +82,8 @@ class TalkoraProgress {
     this.dailyTopicHistory = const [],
     this.qaHistory = const [],
     this.challengeRecords = const [],
+    this.learningHistory = const [],
+    this.conversationNotes = const [],
     this.themeMode = ThemeMode.system,
     this.hasSeenWelcome = false,
     this.hasCompletedProfileSetup = false,
@@ -105,6 +108,8 @@ class TalkoraProgress {
   final List<DailyTopicCompletion> dailyTopicHistory;
   final List<QaAttemptRecord> qaHistory;
   final List<ChallengeProgressRecord> challengeRecords;
+  final List<LearningHistoryItem> learningHistory;
+  final List<ConversationNote> conversationNotes;
   final ThemeMode themeMode;
   final bool hasSeenWelcome;
   final bool hasCompletedProfileSetup;
@@ -141,6 +146,8 @@ class TalkoraProgress {
     List<DailyTopicCompletion>? dailyTopicHistory,
     List<QaAttemptRecord>? qaHistory,
     List<ChallengeProgressRecord>? challengeRecords,
+    List<LearningHistoryItem>? learningHistory,
+    List<ConversationNote>? conversationNotes,
     ThemeMode? themeMode,
     bool? hasSeenWelcome,
     bool? hasCompletedProfileSetup,
@@ -166,6 +173,8 @@ class TalkoraProgress {
       dailyTopicHistory: dailyTopicHistory ?? this.dailyTopicHistory,
       qaHistory: qaHistory ?? this.qaHistory,
       challengeRecords: challengeRecords ?? this.challengeRecords,
+      learningHistory: learningHistory ?? this.learningHistory,
+      conversationNotes: conversationNotes ?? this.conversationNotes,
       themeMode: themeMode ?? this.themeMode,
       hasSeenWelcome: hasSeenWelcome ?? this.hasSeenWelcome,
       hasCompletedProfileSetup:
@@ -193,6 +202,8 @@ class TalkoraProgress {
         'dailyTopicHistory': dailyTopicHistory.map((e) => e.toJson()).toList(),
         'qaHistory': qaHistory.map((e) => e.toJson()).toList(),
         'challengeRecords': challengeRecords.map((e) => e.toJson()).toList(),
+        'learningHistory': learningHistory.map((e) => e.toJson()).toList(),
+        'conversationNotes': conversationNotes.map((e) => e.toJson()).toList(),
         'themeMode': themeMode.name,
         'hasSeenWelcome': hasSeenWelcome,
         'hasCompletedProfileSetup': hasCompletedProfileSetup,
@@ -221,6 +232,9 @@ class TalkoraProgress {
     final rawQaHistory = json['qaHistory'] as List<dynamic>? ?? const [];
     final rawChallenges =
         json['challengeRecords'] as List<dynamic>? ?? const [];
+    final rawLearningHistory =
+        json['learningHistory'] as List<dynamic>? ?? const [];
+    final rawNotes = json['conversationNotes'] as List<dynamic>? ?? const [];
 
     return TalkoraProgress(
       learnerName: json['learnerName'] as String? ?? 'Learner',
@@ -265,6 +279,14 @@ class TalkoraProgress {
       challengeRecords: rawChallenges
           .whereType<Map<String, dynamic>>()
           .map(ChallengeProgressRecord.fromJson)
+          .toList(),
+      learningHistory: rawLearningHistory
+          .whereType<Map<String, dynamic>>()
+          .map(LearningHistoryItem.fromJson)
+          .toList(),
+      conversationNotes: rawNotes
+          .whereType<Map<String, dynamic>>()
+          .map(ConversationNote.fromJson)
           .toList(),
       themeMode: themeMode,
       hasSeenWelcome: json['hasSeenWelcome'] as bool? ?? false,
