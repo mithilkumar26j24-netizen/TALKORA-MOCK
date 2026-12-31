@@ -179,10 +179,70 @@ class _PracticeScreenState extends State<PracticeScreen> {
         Expanded(
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
-            itemCount: scenarios.length,
+            itemCount: scenarios.length + (_selectedCategory == null ? 1 : 0),
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
-              final scenario = scenarios[index];
+              if (_selectedCategory == null && index == 0) {
+                final practicedCount = widget.controller.progress.sessionHistory
+                    .map((s) => s.scenarioId)
+                    .toSet()
+                    .length;
+                return FadeSlideIn(
+                  child: Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: isDark
+                            ? const [Color(0xFF284B68), Color(0xFF1A3145)]
+                            : const [AppColors.accentBlue, Color(0xFF2B5270)],
+                      ),
+                      borderRadius: BorderRadius.circular(AppRadii.xxl - 4),
+                      boxShadow: AppShadows.hero(
+                        AppColors.accentBlue,
+                        theme.brightness,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '$practicedCount/${allScenarios.length} SCENARIOS PRACTICED',
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Real-life roleplay scenarios',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Practice meeting someone new, talking with teachers, interviews, and collaborating with colleagues.',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.88),
+                            fontSize: 13.5,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+              final scenarioIndex =
+                  _selectedCategory == null ? index - 1 : index;
+              final scenario = scenarios[scenarioIndex];
               final attempts = widget.controller.progress.sessionHistory
                   .where((s) => s.scenarioId == scenario.id)
                   .toList();
@@ -193,7 +253,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       .reduce((a, b) => a > b ? a : b);
 
               return FadeSlideIn(
-                delay: Duration(milliseconds: (index * 35).clamp(0, 210)),
+                delay: Duration(
+                  milliseconds: (scenarioIndex * 35).clamp(0, 210),
+                ),
                 child: PressableCard(
                   onTap: () => _openScenario(scenario),
                   child: Column(

@@ -496,4 +496,35 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Practice roleplays display real-life scenarios and open teacher chat',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Practice'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Real-life roleplay scenarios'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Talking to a Teacher About Feedback'),
+      260,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Talking to a Teacher About Feedback'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Talking to a Teacher About Feedback'));
+    await tester.tap(find.text('Talking to a Teacher About Feedback'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ms. Alvarez'), findsWidgets);
+
+    controller.dispose();
+  });
 }
