@@ -25,6 +25,13 @@ class HomeScreen extends StatelessWidget {
   final TalkoraController controller;
   final ValueChanged<int> onNavigateTab;
 
+  String _timeGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
   void _openLesson(BuildContext context, Lesson lesson) {
     Navigator.of(context).push(
       buildSmoothRoute<void>(
@@ -47,6 +54,62 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _showGoalPicker(BuildContext context) async {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final currentGoal = controller.progress.dailyGoal;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: colors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetCtx) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Daily learning goal',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Choose how many lessons, roleplays, or drills you want to complete each day.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: AppConstants.dailyGoalOptions.map((goal) {
+                  final selected = goal == currentGoal;
+                  return ChoiceChip(
+                    label: Text('$goal ${goal == 1 ? 'activity' : 'activities'} / day'),
+                    selected: selected,
+                    onSelected: (_) async {
+                      await controller.setDailyGoal(goal);
+                      if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                    },
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -54,17 +117,21 @@ class HomeScreen extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final progress = controller.progress;
     final nextLesson = controller.nextRecommendedLesson;
-    final featuredScenario = controller.scenarios.first;
+    final recScenarios = controller.recommendedScenarios;
+    final recLessons = controller.recommendedLessons;
     final todayDone = controller.dailyActivitiesToday;
     final goalReached = todayDone >= progress.dailyGoal;
+    final overallProgress = controller.overallLearningProgress;
+    final overallPct = (overallProgress * 100).round();
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
         children: [
-          // Header
+          // 1. Welcome Message Header
           FadeSlideIn(
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Column(
@@ -76,16 +143,25 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(width: 10),
                           Text(
                             AppConstants.appName,
-                            style: theme.textTheme.headlineSmall?.copyWith(
+                            style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w800,
-                              letterSpacing: -0.5,
+                              letterSpacing: -0.2,
+                              color: colors.primary,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 12),
                       Text(
-                        'Hello, ${progress.learnerName} · ${progress.learningLevel.label} · ${Formatters.levelTitle(progress.level)}',
+                        '${_timeGreeting()}, ${progress.learnerName}',
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.6,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${progress.learningLevel.label} · ${Formatters.levelTitle(progress.level)} · Ready to practice?',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                           fontSize: 13,
@@ -95,13 +171,18 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                   decoration: BoxDecoration(
-                    color: (isDark ? AppColors.accentGoldLight : AppColors.accentGold)
+                    color: (isDark
+                            ? AppColors.accentGoldLight
+                            : AppColors.accentGold)
                         .withValues(alpha: isDark ? 0.16 : 0.12),
                     borderRadius: AppRadii.pillRadius,
                     border: Border.all(
-                      color: (isDark ? AppColors.accentGoldLight : AppColors.accentGold)
+                      color: (isDark
+                              ? AppColors.accentGoldLight
+                              : AppColors.accentGold)
                           .withValues(alpha: 0.25),
                     ),
                   ),
@@ -117,7 +198,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        '${progress.streakDays}',
+                        '${progress.streakDays}d',
                         style: theme.textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: isDark
@@ -133,10 +214,11 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 22),
 
-          // Daily Goal Card
+          // 2. Daily Learning Goal Card
           FadeSlideIn(
             delay: const Duration(milliseconds: 50),
             child: PressableCard(
+              onTap: () => _showGoalPicker(context),
               padding: const EdgeInsets.all(18),
               child: Row(
                 children: [
@@ -151,33 +233,64 @@ class HomeScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          goalReached
-                              ? 'Daily goal reached'
-                              : 'Daily practice goal',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                goalReached
+                                    ? 'Daily goal reached!'
+                                    : 'Daily learning goal',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              Icons.tune_rounded,
+                              size: 17,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 4),
                         Text(
                           goalReached
-                              ? 'Consistent practice builds calm, natural confidence.'
-                              : 'Complete ${progress.dailyGoal - todayDone} more lesson, roleplay, or drill today.',
+                              ? 'Great consistency! Try a bonus roleplay to keep momentum.'
+                              : 'Complete ${progress.dailyGoal - todayDone} more ${progress.dailyGoal - todayDone == 1 ? 'activity' : 'activities'} to hit today\'s target.',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                             height: 1.42,
                           ),
                         ),
                         const SizedBox(height: 12),
-                        SmoothProgressBar(
-                          value: progress.xpInCurrentLevel / AppConstants.xpPerLevel,
-                          height: 6,
-                          color: colors.primary,
+                        // Compact daily step dots
+                        Row(
+                          children: List.generate(
+                            progress.dailyGoal.clamp(1, 5),
+                            (i) {
+                              final filled = i < todayDone;
+                              return Expanded(
+                                child: Container(
+                                  height: 6,
+                                  margin: EdgeInsets.only(
+                                    right: i == progress.dailyGoal - 1 ? 0 : 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: filled
+                                        ? (goalReached
+                                            ? AppColors.success
+                                            : colors.primary)
+                                        : colors.primary.withValues(alpha: 0.12),
+                                    borderRadius: AppRadii.pillRadius,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Level ${progress.level} · ${progress.xpInCurrentLevel}/${AppConstants.xpPerLevel} XP',
+                          'Tap to adjust · Level ${progress.level} (${progress.xpInCurrentLevel}/${AppConstants.xpPerLevel} XP)',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -194,7 +307,7 @@ class HomeScreen extends StatelessWidget {
           // Hero Continue Lesson Card
           if (nextLesson != null)
             FadeSlideIn(
-              delay: const Duration(milliseconds: 100),
+              delay: const Duration(milliseconds: 90),
               child: Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
@@ -206,7 +319,8 @@ class HomeScreen extends StatelessWidget {
                         : const [AppColors.primary, AppColors.primaryDeep],
                   ),
                   borderRadius: BorderRadius.circular(AppRadii.xxl - 4),
-                  boxShadow: AppShadows.hero(AppColors.primary, theme.brightness),
+                  boxShadow:
+                      AppShadows.hero(AppColors.primary, theme.brightness),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,7 +339,7 @@ class HomeScreen extends StatelessWidget {
                           child: Text(
                             controller.isLessonCompleted(nextLesson.id)
                                 ? 'RECOMMENDED REVIEW'
-                                : 'NEXT GUIDED LESSON',
+                                : 'UP NEXT FOR YOU',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10.5,
@@ -245,7 +359,9 @@ class HomeScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              Formatters.minutesLabel(nextLesson.durationMinutes),
+                              Formatters.minutesLabel(
+                                nextLesson.durationMinutes,
+                              ),
                               style: const TextStyle(
                                 color: Colors.white70,
                                 fontSize: 12,
@@ -256,7 +372,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 15),
                     Text(
                       nextLesson.title,
                       style: theme.textTheme.headlineSmall?.copyWith(
@@ -274,7 +390,7 @@ class HomeScreen extends StatelessWidget {
                         height: 1.44,
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 18),
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
@@ -296,7 +412,10 @@ class HomeScreen extends StatelessWidget {
                               color: Colors.white.withValues(alpha: 0.36),
                             ),
                           ),
-                          icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
+                          icon: const Icon(
+                            Icons.chat_bubble_outline_rounded,
+                            size: 17,
+                          ),
                           label: const Text('Practice'),
                         ),
                       ],
@@ -305,143 +424,319 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
-          // Snapshot Metrics
+          // 3. Learning Progress Section
           FadeSlideIn(
-            delay: const Duration(milliseconds: 140),
-            child: Row(
-              children: [
-                Expanded(
-                  child: MetricTile(
-                    icon: Icons.menu_book_outlined,
-                    label: 'Lessons',
-                    value: '${controller.completedLessonsCount}/${controller.lessons.length}',
-                    accent: isDark ? AppColors.primaryLight : AppColors.primary,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: MetricTile(
-                    icon: Icons.forum_outlined,
-                    label: 'Roleplays',
-                    value: '${controller.practiceSessionsCount}',
-                    accent: isDark ? AppColors.secondaryLight : AppColors.secondary,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: MetricTile(
-                    icon: Icons.bolt_outlined,
-                    label: 'Total XP',
-                    value: '${progress.xp}',
-                    accent: isDark ? AppColors.accentGoldLight : AppColors.accentGold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 26),
-
-          // Spotlight Roleplay
-          FadeSlideIn(
-            delay: const Duration(milliseconds: 180),
+            delay: const Duration(milliseconds: 130),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SectionHeader(
-                  title: 'Featured roleplay',
-                  subtitle: 'Rehearse a real conversation with calm feedback',
-                  actionLabel: 'See all',
-                  onAction: () => onNavigateTab(2),
+                  title: 'Learning progress',
+                  subtitle: '$overallPct% of your communication journey complete',
+                  actionLabel: 'Details',
+                  onAction: () => onNavigateTab(3),
                 ),
                 const SizedBox(height: 12),
                 PressableCard(
-                  onTap: () => _openScenario(context, featuredScenario),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          CategoryBadge(
-                            category: featuredScenario.category,
-                            compact: true,
+                          Text(
+                            'Overall completion',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           const Spacer(),
-                          Icon(
-                            Icons.schedule_outlined,
-                            size: 14,
-                            color: colors.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 4),
                           Text(
-                            Formatters.minutesLabel(
-                              featuredScenario.durationMinutes,
-                            ),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: colors.onSurfaceVariant,
+                            '$overallPct%',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      Text(
-                        featuredScenario.title,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        featuredScenario.subtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          height: 1.42,
-                        ),
+                      const SizedBox(height: 8),
+                      SmoothProgressBar(
+                        value: overallProgress,
+                        color: colors.primary,
+                        height: 8,
                       ),
                       const SizedBox(height: 14),
                       Row(
                         children: [
-                          CircleAvatar(
-                            radius: 14,
-                            backgroundColor: featuredScenario.category.color
-                                .withValues(alpha: isDark ? 0.22 : 0.12),
-                            child: Text(
-                              featuredScenario.partnerName[0],
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: featuredScenario.category.color,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 9),
                           Expanded(
-                            child: Text(
-                              'With ${featuredScenario.partnerName} · ${featuredScenario.partnerRole}',
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
+                            child: _InlineProgressPill(
+                              icon: Icons.menu_book_outlined,
+                              label: 'Lessons',
+                              value:
+                                  '${controller.completedLessonsCount}/${controller.lessons.length}',
+                              color: isDark
+                                  ? AppColors.primaryLight
+                                  : AppColors.primary,
                             ),
                           ),
-                          Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 18,
-                            color: colors.onSurfaceVariant,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _InlineProgressPill(
+                              icon: Icons.forum_outlined,
+                              label: 'Roleplays',
+                              value: '${controller.practiceSessionsCount}',
+                              color: isDark
+                                  ? AppColors.secondaryLight
+                                  : AppColors.secondary,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _InlineProgressPill(
+                              icon: Icons.bolt_outlined,
+                              label: 'Drills',
+                              value:
+                                  '${controller.completedDrillsCount}/${controller.drills.length}',
+                              color: isDark
+                                  ? AppColors.accentGoldLight
+                                  : AppColors.accentGold,
+                            ),
                           ),
                         ],
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: MetricTile(
+                        icon: Icons.bolt_outlined,
+                        label: 'Total XP',
+                        value: '${progress.xp}',
+                        accent: isDark
+                            ? AppColors.accentGoldLight
+                            : AppColors.accentGold,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: MetricTile(
+                        icon: Icons.insights_outlined,
+                        label: 'Avg score',
+                        value: progress.sessionHistory.isEmpty
+                            ? '—'
+                            : '${progress.averageSessionScore.round()}',
+                        accent: colors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: MetricTile(
+                        icon: Icons.bookmark_border_rounded,
+                        label: 'Saved',
+                        value: '${progress.savedPhrases.length}',
+                        accent: isDark
+                            ? AppColors.secondaryLight
+                            : AppColors.secondary,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
           const SizedBox(height: 26),
 
-          // Focus Areas
+          // 4. Recommended Conversation Topics
           FadeSlideIn(
-            delay: const Duration(milliseconds: 220),
+            delay: const Duration(milliseconds: 170),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SectionHeader(
+                  title: 'Recommended conversation topics',
+                  subtitle: progress.interests.isNotEmpty
+                      ? 'Tailored to your level and interests'
+                      : 'Popular scenarios to build natural fluency',
+                  actionLabel: 'Practice all',
+                  onAction: () => onNavigateTab(2),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 192,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: recScenarios.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (context, index) {
+                      final scenario = recScenarios[index];
+                      return SizedBox(
+                        width: 264,
+                        child: PressableCard(
+                          onTap: () => _openScenario(context, scenario),
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  CategoryBadge(
+                                    category: scenario.category,
+                                    compact: true,
+                                  ),
+                                  const Spacer(),
+                                  Icon(
+                                    Icons.schedule_outlined,
+                                    size: 13.5,
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    Formatters.minutesLabel(
+                                      scenario.durationMinutes,
+                                    ),
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                scenario.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                scenario.subtitle,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                  height: 1.4,
+                                ),
+                              ),
+                              const Spacer(),
+                              Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 12,
+                                    backgroundColor: scenario.category.color
+                                        .withValues(alpha: isDark ? 0.22 : 0.12),
+                                    child: Text(
+                                      scenario.partnerName[0],
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: scenario.category.color,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'Roleplay · ${scenario.partnerName}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_rounded,
+                                    size: 16,
+                                    color: colors.primary,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 14),
+                // Recommended guided lessons compact list
+                ...recLessons.take(2).map(
+                      (lesson) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: PressableCard(
+                          onTap: () => _openLesson(context, lesson),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: lesson.category.color
+                                      .withValues(alpha: isDark ? 0.2 : 0.11),
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadii.sm + 2),
+                                ),
+                                child: Icon(
+                                  lesson.category.icon,
+                                  size: 19,
+                                  color: lesson.category.color,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      lesson.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          theme.textTheme.bodyMedium?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Guided lesson · ${lesson.category.label} · ${Formatters.minutesLabel(lesson.durationMinutes)}',
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_right_rounded,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 22),
+
+          // Focus Areas Quick Chips
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 210),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -469,7 +764,11 @@ class HomeScreen extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(category.icon, size: 16.5, color: category.color),
+                          Icon(
+                            category.icon,
+                            size: 16.5,
+                            color: category.color,
+                          ),
                           const SizedBox(width: 7),
                           Text(
                             category.label,
@@ -492,6 +791,64 @@ class HomeScreen extends StatelessWidget {
                   }).toList(),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InlineProgressPill extends StatelessWidget {
+  const _InlineProgressPill({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: isDark ? 0.14 : 0.08),
+        borderRadius: BorderRadius.circular(AppRadii.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 14, color: color),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontSize: 10.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: color,
             ),
           ),
         ],

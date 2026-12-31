@@ -48,20 +48,106 @@ class TalkoraController extends ChangeNotifier {
   int get completedDrillsCount => _progress.completedDrillIds.length;
   int get practiceSessionsCount => _progress.sessionHistory.length;
 
-  Lesson? get nextRecommendedLesson {
-    // Prefer an uncompleted lesson matching the learner's chosen level first.
-    for (final lesson in kLessons) {
-      if (!_progress.completedLessonIds.contains(lesson.id) &&
-          lesson.difficulty == _progress.learningLevel) {
-        return lesson;
+  List<Lesson> get recommendedLessons {
+    final interestTokens = _progress.interests
+        .map((e) => e.toLowerCase())
+        .toList();
+    final goalTokens = _progress.communicationGoals
+        .map((e) => e.toLowerCase())
+        .toList();
+
+    final scored = kLessons.map((lesson) {
+      var score = 0;
+      final completed = _progress.completedLessonIds.contains(lesson.id);
+      if (!completed) score += 20;
+      if (lesson.difficulty == _progress.learningLevel) score += 12;
+
+      final haystack =
+          '${lesson.title} ${lesson.subtitle} ${lesson.summary} ${lesson.category.label}'
+              .toLowerCase();
+      for (final token in interestTokens) {
+        final key = token.split('&').first.trim();
+        if (key.isNotEmpty && haystack.contains(key)) {
+          score += 10;
+        }
       }
-    }
-    for (final lesson in kLessons) {
+      for (final goal in goalTokens) {
+        if (goal.contains('feedback') && haystack.contains('feedback')) {
+          score += 8;
+        }
+        if (goal.contains('disagree') && haystack.contains('disagree')) {
+          score += 8;
+        }
+        if (goal.contains('listen') && haystack.contains('listen')) {
+          score += 8;
+        }
+        if (goal.contains('clearly') && haystack.contains('clear')) {
+          score += 8;
+        }
+        if (goal.contains('start') && haystack.contains('small talk')) {
+          score += 8;
+        }
+        if (goal.contains('interview') &&
+            (haystack.contains('stor') || haystack.contains('idea'))) {
+          score += 8;
+        }
+      }
+      return (lesson: lesson, score: score);
+    }).toList();
+
+    scored.sort((a, b) => b.score.compareTo(a.score));
+    return scored.take(4).map((entry) => entry.lesson).toList();
+  }
+
+  List<RoleplayScenario> get recommendedScenarios {
+    final interestTokens = _progress.interests
+        .map((e) => e.toLowerCase())
+        .toList();
+
+    final scored = kScenarios.map((scenario) {
+      var score = 0;
+      final attempted = _progress.sessionHistory
+          .any((s) => s.scenarioId == scenario.id);
+      if (!attempted) score += 15;
+      if (scenario.difficulty == _progress.learningLevel) score += 10;
+
+      final haystack =
+          '${scenario.title} ${scenario.subtitle} ${scenario.category.label}'
+              .toLowerCase();
+      for (final token in interestTokens) {
+        final key = token.split('&').first.trim();
+        if (key.isNotEmpty && haystack.contains(key)) {
+          score += 10;
+        }
+      }
+      return (scenario: scenario, score: score);
+    }).toList();
+
+    scored.sort((a, b) => b.score.compareTo(a.score));
+    return scored.take(3).map((entry) => entry.scenario).toList();
+  }
+
+  double get overallLearningProgress {
+    final totalUnits = kLessons.length + kDrills.length + kScenarios.length;
+    if (totalUnits == 0) return 0;
+    final uniqueScenarioIds =
+        _progress.sessionHistory.map((e) => e.scenarioId).toSet().length;
+    final doneUnits = _progress.completedLessonIds.length +
+        _progress.completedDrillIds.length +
+        uniqueScenarioIds;
+    return (doneUnits / totalUnits).clamp(0.0, 1.0);
+  }
+
+  Lesson? get nextRecommendedLesson {
+    final ranked = recommendedLessons;
+    for (final lesson in ranked) {
       if (!_progress.completedLessonIds.contains(lesson.id)) {
         return lesson;
       }
     }
-    return kLessons.isNotEmpty ? kLessons.first : null;
+    return ranked.isNotEmpty
+        ? ranked.first
+        : (kLessons.isNotEmpty ? kLessons.first : null);
   }
 
   bool isLessonCompleted(String lessonId) =>

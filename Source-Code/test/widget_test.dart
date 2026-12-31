@@ -87,6 +87,20 @@ void main() {
     await tester.pumpWidget(TalkoraApp(controller: controller));
     await tester.pumpAndSettle();
 
+    expect(find.text('Daily learning goal'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Learning progress'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Learning progress'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Recommended conversation topics'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Recommended conversation topics'), findsOneWidget);
+
     await tester.tap(find.text('Lessons'));
     await tester.pumpAndSettle();
     expect(find.text('Guided Lessons'), findsOneWidget);
