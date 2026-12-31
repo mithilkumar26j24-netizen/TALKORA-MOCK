@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/guided_practice.dart';
 import '../models/lesson.dart';
 import '../models/scenario.dart';
 import '../providers/talkora_controller.dart';
@@ -7,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/category_badge.dart';
 import '../widgets/motion.dart';
+import 'guided_practice_screen.dart';
 import 'quick_drill_screen.dart';
 import 'roleplay_screen.dart';
 
@@ -29,6 +31,17 @@ class _PracticeScreenState extends State<PracticeScreen> {
         RoleplayScreen(
           controller: widget.controller,
           scenario: scenario,
+        ),
+      ),
+    );
+  }
+
+  void _openGuidedConversation(GuidedConversation conversation) {
+    Navigator.of(context).push(
+      buildSmoothRoute<void>(
+        GuidedPracticeScreen(
+          controller: widget.controller,
+          conversation: conversation,
         ),
       ),
     );
@@ -89,8 +102,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       ),
                       ButtonSegment(
                         value: 1,
+                        icon: Icon(Icons.question_answer_outlined, size: 17),
+                        label: Text('Guided'),
+                      ),
+                      ButtonSegment(
+                        value: 2,
                         icon: Icon(Icons.bolt_outlined, size: 17),
-                        label: Text('Quick Drills'),
+                        label: Text('Drills'),
                       ),
                     ],
                     selected: {_modeIndex},
@@ -108,7 +126,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
               switchOutCurve: Curves.easeInCubic,
               child: _modeIndex == 0
                   ? _buildRoleplays(context)
-                  : _buildDrills(context),
+                  : _modeIndex == 1
+                      ? _buildGuided(context)
+                      : _buildDrills(context),
             ),
           ),
         ],
@@ -275,6 +295,218 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 ),
               );
             },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildGuided(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final allItems = widget.controller.guidedConversations;
+    final items = _selectedCategory == null
+        ? allItems
+        : allItems.where((g) => g.category == _selectedCategory).toList();
+    final doneCount = widget.controller.completedGuidedCount;
+
+    return Column(
+      key: const ValueKey('guided'),
+      children: [
+        SizedBox(
+          height: 46,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
+            children: [
+              ChoiceChip(
+                label: const Text('All'),
+                selected: _selectedCategory == null,
+                onSelected: (_) => setState(() => _selectedCategory = null),
+              ),
+              const SizedBox(width: 8),
+              ...LessonCategory.values.map(
+                (category) => Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(category.label),
+                    selected: _selectedCategory == category,
+                    onSelected: (_) => setState(() {
+                      _selectedCategory =
+                          _selectedCategory == category ? null : category;
+                    }),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
+            children: [
+              FadeSlideIn(
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: isDark
+                          ? const [Color(0xFF1A5B5B), Color(0xFF0E3436)]
+                          : const [AppColors.primary, AppColors.primaryDeep],
+                    ),
+                    borderRadius: BorderRadius.circular(AppRadii.xxl - 4),
+                    boxShadow:
+                        AppShadows.hero(AppColors.primary, theme.brightness),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$doneCount/${allItems.length} GUIDED PRACTICES DONE',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Guided Q&A Practice',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Follow step-by-step prompts, tap sentence starters, compare sample responses, and get instant feedback.',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.88),
+                          fontSize: 13.5,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              ...List.generate(items.length, (index) {
+                final item = items[index];
+                final completed = widget.controller.isGuidedCompleted(item.id);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: FadeSlideIn(
+                    delay: Duration(milliseconds: (index * 35).clamp(0, 210)),
+                    child: PressableCard(
+                      onTap: () => _openGuidedConversation(item),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              CategoryBadge(
+                                category: item.category,
+                                compact: true,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                item.difficulty.label,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const Spacer(),
+                              if (completed)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.success.withValues(
+                                      alpha: isDark ? 0.2 : 0.11,
+                                    ),
+                                    borderRadius: AppRadii.pillRadius,
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.check_circle_outline_rounded,
+                                        size: 13,
+                                        color: AppColors.success,
+                                      ),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        'Done',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.success,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            item.title,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            item.subtitle,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                              height: 1.42,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.question_answer_outlined,
+                                size: 14,
+                                color: colors.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${item.steps.length} guided turns · ${Formatters.minutesLabel(item.durationMinutes)}',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                '+${item.xpReward} XP',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: isDark
+                                      ? AppColors.accentGoldLight
+                                      : AppColors.accentGold,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ],
           ),
         ),
       ],

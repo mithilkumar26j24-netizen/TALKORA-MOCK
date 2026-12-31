@@ -73,6 +73,7 @@ class TalkoraProgress {
     this.completedLessonIds = const [],
     this.bookmarkedLessonIds = const [],
     this.completedDrillIds = const [],
+    this.completedGuidedIds = const [],
     this.savedPhrases = const [],
     this.sessionHistory = const [],
     this.dailyTopicHistory = const [],
@@ -94,6 +95,7 @@ class TalkoraProgress {
   final List<String> completedLessonIds;
   final List<String> bookmarkedLessonIds;
   final List<String> completedDrillIds;
+  final List<String> completedGuidedIds;
   final List<PhraseEntry> savedPhrases;
   final List<PracticeSessionRecord> sessionHistory;
   final List<DailyTopicCompletion> dailyTopicHistory;
@@ -127,6 +129,7 @@ class TalkoraProgress {
     List<String>? completedLessonIds,
     List<String>? bookmarkedLessonIds,
     List<String>? completedDrillIds,
+    List<String>? completedGuidedIds,
     List<PhraseEntry>? savedPhrases,
     List<PracticeSessionRecord>? sessionHistory,
     List<DailyTopicCompletion>? dailyTopicHistory,
@@ -149,6 +152,7 @@ class TalkoraProgress {
       completedLessonIds: completedLessonIds ?? this.completedLessonIds,
       bookmarkedLessonIds: bookmarkedLessonIds ?? this.bookmarkedLessonIds,
       completedDrillIds: completedDrillIds ?? this.completedDrillIds,
+      completedGuidedIds: completedGuidedIds ?? this.completedGuidedIds,
       savedPhrases: savedPhrases ?? this.savedPhrases,
       sessionHistory: sessionHistory ?? this.sessionHistory,
       dailyTopicHistory: dailyTopicHistory ?? this.dailyTopicHistory,
@@ -173,6 +177,7 @@ class TalkoraProgress {
         'completedLessonIds': completedLessonIds,
         'bookmarkedLessonIds': bookmarkedLessonIds,
         'completedDrillIds': completedDrillIds,
+        'completedGuidedIds': completedGuidedIds,
         'savedPhrases': savedPhrases.map((e) => e.toJson()).toList(),
         'sessionHistory': sessionHistory.map((e) => e.toJson()).toList(),
         'dailyTopicHistory': dailyTopicHistory.map((e) => e.toJson()).toList(),
@@ -220,6 +225,10 @@ class TalkoraProgress {
               .toList(),
       completedDrillIds:
           (json['completedDrillIds'] as List<dynamic>? ?? const [])
+              .map((e) => e.toString())
+              .toList(),
+      completedGuidedIds:
+          (json['completedGuidedIds'] as List<dynamic>? ?? const [])
               .map((e) => e.toString())
               .toList(),
       savedPhrases: rawPhrases

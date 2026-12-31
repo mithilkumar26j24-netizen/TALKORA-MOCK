@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants.dart';
 import '../data/daily_topics_data.dart';
 import '../data/example_conversations_data.dart';
+import '../data/guided_practice_data.dart';
 import '../data/lessons_data.dart';
 import '../data/scenarios_data.dart';
 import '../models/auth_user.dart';
 import '../models/daily_topic.dart';
+import '../models/guided_practice.dart';
 import '../models/lesson.dart';
 import '../models/progress.dart';
 import '../models/scenario.dart';
@@ -36,6 +38,7 @@ class TalkoraController extends ChangeNotifier {
   List<Lesson> get lessons => kLessons;
   List<RoleplayScenario> get scenarios => kScenarios;
   List<DrillItem> get drills => kDrills;
+  List<GuidedConversation> get guidedConversations => kGuidedConversations;
   List<DailyConversationTopic> get dailyTopics => kDailyTopics;
 
   ExampleConversation? exampleConversationForLesson(String lessonId) =>
@@ -90,7 +93,11 @@ class TalkoraController extends ChangeNotifier {
 
   int get completedLessonsCount => _progress.completedLessonIds.length;
   int get completedDrillsCount => _progress.completedDrillIds.length;
+  int get completedGuidedCount => _progress.completedGuidedIds.length;
   int get practiceSessionsCount => _progress.sessionHistory.length;
+
+  bool isGuidedCompleted(String id) =>
+      _progress.completedGuidedIds.contains(id);
 
   List<Lesson> get recommendedLessons {
     final interestTokens = _progress.interests
@@ -618,6 +625,26 @@ class TalkoraController extends ChangeNotifier {
     notifyListeners();
     await _storage.saveProgress(_progress);
     return correct && !alreadyDone;
+  }
+
+  Future<bool> completeGuidedConversation(
+    GuidedConversation conversation,
+  ) async {
+    final alreadyDone = _progress.completedGuidedIds.contains(conversation.id);
+    final updated = List<String>.from(_progress.completedGuidedIds);
+    if (!alreadyDone) {
+      updated.add(conversation.id);
+    }
+    final xpGain = alreadyDone ? 10 : conversation.xpReward;
+    _progress = _applyActivity(
+      _progress.copyWith(
+        completedGuidedIds: updated,
+        xp: _progress.xp + xpGain,
+      ),
+    );
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+    return !alreadyDone;
   }
 
   Future<void> recordPracticeSession(PracticeSessionRecord record) async {

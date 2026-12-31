@@ -447,4 +447,53 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Guided conversation practice walks through questions and samples',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Practice'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Guided'), findsOneWidget);
+    await tester.tap(find.text('Guided'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Guided Q&A Practice'), findsOneWidget);
+    await tester.tap(find.text('Meeting Someone New'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Guided tip'), findsOneWidget);
+    expect(find.text('Quick sentence starters'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Sample responses'),
+      220,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Sample responses'), findsOneWidget);
+    expect(find.text('Use as draft'), findsWidgets);
+
+    await tester.ensureVisible(find.text('Use as draft').first);
+    await tester.tap(find.text('Use as draft').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Next question'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next question'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Finish practice'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Guided practice complete'), findsOneWidget);
+    expect(controller.isGuidedCompleted('guided_first_meeting'), isTrue);
+
+    controller.dispose();
+  });
 }
