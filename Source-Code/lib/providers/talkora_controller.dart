@@ -265,6 +265,29 @@ class TalkoraController extends ChangeNotifier {
     return items;
   }
 
+  List<Lesson> get intermediateLessons => kLessons
+      .where((lesson) => lesson.difficulty == LessonDifficulty.intermediate)
+      .toList();
+
+  List<Lesson> get intermediateEssentials {
+    const ids = [
+      'intermediate_expressing_opinions',
+      'intermediate_maintaining_conversations',
+      'intermediate_storytelling',
+      'intermediate_discussing_topics',
+    ];
+    final items = <Lesson>[];
+    for (final id in ids) {
+      for (final lesson in kLessons) {
+        if (lesson.id == id) {
+          items.add(lesson);
+          break;
+        }
+      }
+    }
+    return items;
+  }
+
   int completedLessonsInTrack(LearningTrack track) => lessonsInTrack(track)
       .where((lesson) => _progress.completedLessonIds.contains(lesson.id))
       .length;

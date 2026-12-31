@@ -330,4 +330,37 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Intermediate builders section displays four lessons and opens opinions',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Intermediate builders'),
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Intermediate builders'), findsOneWidget);
+    expect(find.text('Opinions'), findsOneWidget);
+    expect(find.text('Flow'), findsOneWidget);
+    expect(find.text('Storytelling'), findsOneWidget);
+    expect(find.text('Topic Range'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Opinions'));
+    await tester.tap(find.text('Opinions'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Use the View–Reason–Invitation Pattern'), findsOneWidget);
+
+    controller.dispose();
+  });
 }

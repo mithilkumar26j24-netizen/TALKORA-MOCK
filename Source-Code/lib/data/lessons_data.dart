@@ -803,4 +803,204 @@ const List<Lesson> kLessons = [
       explanation: 'Naming your transition warmly leaves a positive impression and makes future chats effortless.',
     ),
   ),
+  Lesson(
+    id: 'intermediate_expressing_opinions',
+    title: 'Expressing Opinions Clearly & Respectfully',
+    subtitle: 'Share your point of view with reasons and invite open dialogue',
+    category: LessonCategory.workplace,
+    track: LearningTrack.communicationSkills,
+    difficulty: LessonDifficulty.intermediate,
+    durationMinutes: 5,
+    summary:
+        'Move past vague agreement or blunt pushback by using the View–Reason–Invitation pattern in everyday and workplace discussions.',
+    xpReward: 55,
+    steps: [
+      LessonStep(
+        title: 'Use the View–Reason–Invitation Pattern',
+        body:
+            'State what you think in one plain sentence, add one concrete reason behind it, and invite the other person\'s angle so the discussion stays collaborative.',
+        takeaway: 'A clear opinion backed by one reason feels grounded, never aggressive.',
+        comparison: PhraseComparison(
+          insteadOf: 'No, that idea is never going to work.',
+          trySaying: 'I lean toward keeping the scope smaller this week so we can test it with real users first. How does that tradeoff look from your side?',
+          whyItWorks: 'It shares a confident point of view while showing respect for the listener\'s judgment.',
+        ),
+        keyPhrases: [
+          'From my perspective, the main priority here is...',
+          'The reason I see it that way is...',
+          'I am curious where you land on that.',
+        ],
+      ),
+      LessonStep(
+        title: 'Hold Your View Without Sounding Defensive',
+        body:
+            'When someone disagrees, acknowledge the fair part of their reasoning before restating your key point calmly. Confidence does not require winning every exchange.',
+        takeaway: 'Calm tone + specific reasoning earns far more respect than speaking louder.',
+        keyPhrases: [
+          'That is a fair point — the piece I am weighing differently is...',
+          'I appreciate hearing another angle on this.',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Which response expresses an opinion most clearly and respectfully?',
+      options: [
+        'Whatever you guys want is fine, I do not really care.',
+        'I prefer starting with the pilot group because we will learn faster with lower risk. What do you think?',
+        'You are completely wrong about the timeline.',
+      ],
+      correctIndex: 1,
+      explanation: 'Sharing a clear stance, one practical reason, and an open invitation balances assertiveness with warmth.',
+    ),
+  ),
+  Lesson(
+    id: 'intermediate_maintaining_conversations',
+    title: 'Maintaining Conversations Beyond Small Talk',
+    subtitle: 'Keep dialogue flowing naturally using threads and smooth bridges',
+    category: LessonCategory.social,
+    track: LearningTrack.conversationTechniques,
+    difficulty: LessonDifficulty.intermediate,
+    durationMinutes: 5,
+    summary:
+        'Learn to catch conversational threads inside longer answers and transition smoothly when a topic naturally wraps up.',
+    xpReward: 55,
+    steps: [
+      LessonStep(
+        title: 'Catch Conversation Threads in Their Reply',
+        body:
+            'Most replies hand you two or three optional threads — a feeling, a place, a decision, or a surprise. Pick the thread with the most energy and pull on it.',
+        takeaway: 'Listening for the most vivid detail eliminates awkward silences.',
+        comparison: PhraseComparison(
+          insteadOf: 'Oh cool. Anyway, how is work?',
+          trySaying: 'You mentioned moving to a new neighborhood — what surprised you most about the area so far?',
+          whyItWorks: 'It proves you were listening closely and shifts the chat into richer, more personal territory.',
+        ),
+        keyPhrases: [
+          'Going back to what you said earlier about...',
+          'That reminds me of a question I have been wondering about...',
+          'Wait, how did that part actually play out?',
+        ],
+      ),
+      LessonStep(
+        title: 'Bridge Naturally When a Topic Winds Down',
+        body:
+            'When a subject feels finished, avoid abrupt resets. Summarize briefly, share one related thought, and pivot toward a fresh angle.',
+        takeaway: 'Smooth bridges keep conversations feeling unhurried and connected.',
+        keyPhrases: [
+          'Speaking of weekend resets, have you found any good spots nearby lately?',
+          'On a slightly different note, I heard you started a new project — how is it taking shape?',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'What is the easiest way to keep a conversation going after a long answer?',
+      options: [
+        'Switch to an unrelated weather comment immediately.',
+        'Pick one vivid detail or energy word they mentioned and ask a curious follow-up.',
+        'Wait quietly for them to think of a new topic.',
+      ],
+      correctIndex: 1,
+      explanation: 'Following the strongest thread in what someone just shared keeps the dialogue natural and engaging.',
+    ),
+  ),
+  Lesson(
+    id: 'intermediate_storytelling',
+    title: 'Everyday Storytelling That Holds Attention',
+    subtitle: 'Turn ordinary moments into lively, focused stories people remember',
+    category: LessonCategory.speaking,
+    track: LearningTrack.speakingConfidently,
+    difficulty: LessonDifficulty.intermediate,
+    durationMinutes: 5,
+    summary:
+        'Shape anecdotes with a tight beginning, turning point, and landing — using one sharp detail instead of unnecessary backstory.',
+    xpReward: 60,
+    steps: [
+      LessonStep(
+        title: 'Build a Beginning, Turning Point, and Landing',
+        body:
+            'Open right before the moment changed, highlight the twist or decision, and wrap up with one sentence explaining why it stuck with you.',
+        takeaway: 'A tight three-beat arc makes any anecdote twice as engaging.',
+        comparison: PhraseComparison(
+          insteadOf: 'So it was a Tuesday, I woke up at 7:10, made toast, checked my email, took the bus, and eventually we met the speaker...',
+          trySaying: 'Ten minutes into the conference, the main speaker got stuck in traffic — and the organizer looked straight at me.',
+          whyItWorks: 'Dropping the listener into the moment sparks immediate curiosity without rambling.',
+        ),
+        keyPhrases: [
+          'Everything was going smoothly until...',
+          'In that moment, I had to decide whether to...',
+          'What stayed with me afterward was...',
+        ],
+      ),
+      LessonStep(
+        title: 'Use One Vivid Detail Instead of Five Generic Ones',
+        body:
+            'One specific sensory cue — a silent room, a handwritten note, a pouring rainstorm — lets the listener picture the scene effortlessly.',
+        takeaway: 'Precision paints a clearer picture than exaggeration.',
+        keyPhrases: [
+          'The whole room went quiet for two seconds before everyone laughed.',
+          'Looking back, that small surprise changed how I approach it.',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'Which opening line hooks a listener fastest in a casual story?',
+      options: [
+        'Listing every step of your morning before the event started.',
+        'Opening right before the unexpected turning point occurred.',
+        'Explaining that the story might not actually be that interesting.',
+      ],
+      correctIndex: 1,
+      explanation: 'Starting close to the turning point captures attention immediately and keeps your pacing crisp.',
+    ),
+  ),
+  Lesson(
+    id: 'intermediate_discussing_topics',
+    title: 'Discussing Different Topics With Range',
+    subtitle: 'Talk thoughtfully about culture, ideas, tech, and current events',
+    category: LessonCategory.education,
+    track: LearningTrack.conversationTechniques,
+    difficulty: LessonDifficulty.intermediate,
+    durationMinutes: 5,
+    summary:
+        'Move smoothly across varied subjects by zooming out to why ideas matter and staying genuinely curious even outside your comfort zone.',
+    xpReward: 55,
+    steps: [
+      LessonStep(
+        title: 'Zoom Out From Facts to Perspectives',
+        body:
+            'Whether discussing a book, film, study topic, or headline, facts end quickly — perspectives spark rich back-and-forth. Ask how it connects to real life.',
+        takeaway: 'Moving from "what happened" to "why it matters" deepens any topic.',
+        comparison: PhraseComparison(
+          insteadOf: 'Yeah, that article about AI was interesting. I read it yesterday.',
+          trySaying: 'What stood out to me in that article was how much it focused on human judgment. Do you think that changes what students should practice first?',
+          whyItWorks: 'It turns a flat summary into a thoughtful idea exchange anyone can join.',
+        ),
+        keyPhrases: [
+          'The part that made me pause was...',
+          'I can see how this connects to...',
+          'How do you think this plays out in everyday life?',
+        ],
+      ),
+      LessonStep(
+        title: 'Stay Engaged on Unfamiliar Topics',
+        body:
+            'You do not need to be an expert to contribute well. Be honest about what is new to you and ask a clarifying question that invites them to share their perspective.',
+        takeaway: 'Genuine curiosity is more impressive than pretending to know everything.',
+        keyPhrases: [
+          'I have not followed that closely yet — what is the core debate around it?',
+          'If I had to learn one takeaway about that topic, what would you recommend?',
+        ],
+      ),
+    ],
+    checkQuestion: LessonCheckQuestion(
+      prompt: 'What is the strongest way to contribute when a group discusses a topic you know little about?',
+      options: [
+        'Stay completely silent or pretend you are already an expert.',
+        'Acknowledge it is new to you and ask an open question to learn the core perspective.',
+        'Change the topic back to yourself right away.',
+      ],
+      correctIndex: 1,
+      explanation: 'Honest curiosity keeps you active in the conversation and helps others share what they care about.',
+    ),
+  ),
 ];
