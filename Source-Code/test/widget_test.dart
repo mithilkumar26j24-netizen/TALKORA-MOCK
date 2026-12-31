@@ -787,4 +787,31 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Notifications screen displays reminders and marks all read',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Notifications and reminders'), findsOneWidget);
+    await tester.tap(find.byTooltip('Notifications and reminders'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notifications & Reminders'), findsOneWidget);
+    expect(find.text('Daily practice reminder'), findsOneWidget);
+    expect(find.text('New conversation topic ready'), findsOneWidget);
+    expect(find.text('Unfinished lesson'), findsOneWidget);
+
+    await tester.tap(find.text('Mark all read'));
+    await tester.pumpAndSettle();
+    expect(controller.unreadRemindersCount, 0);
+    expect(find.text('All caught up!'), findsOneWidget);
+
+    controller.dispose();
+  });
 }

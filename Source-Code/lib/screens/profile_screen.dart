@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/motion.dart';
 import '../widgets/section_header.dart';
+import 'notifications_screen.dart';
 import 'profile_setup_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -379,6 +380,28 @@ class ProfileScreen extends StatelessWidget {
                             onSelected: (_) => controller.setDailyGoal(goal),
                           );
                         }).toList(),
+                      ),
+                      const SizedBox(height: 16),
+                      const Divider(),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(
+                          Icons.notifications_none_rounded,
+                          color: colors.primary,
+                        ),
+                        title: const Text(
+                          'Reminders & notifications',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(
+                          'Daily at ${controller.reminderPreferences.formattedTime}',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.of(context).push(
+                          buildSmoothRoute<void>(
+                            NotificationsScreen(controller: controller),
+                          ),
+                        ),
                       ),
                     ],
                   ),

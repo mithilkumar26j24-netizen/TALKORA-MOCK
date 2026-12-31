@@ -18,6 +18,7 @@ import 'category_detail_screen.dart';
 import 'challenges_screen.dart';
 import 'daily_topic_screen.dart';
 import 'lesson_detail_screen.dart';
+import 'notifications_screen.dart';
 import 'roleplay_screen.dart';
 import 'search_screen.dart';
 
@@ -112,6 +113,17 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  void _openNotifications(BuildContext context) {
+    Navigator.of(context).push(
+      buildSmoothRoute<void>(
+        NotificationsScreen(
+          controller: controller,
+          onNavigateTab: onNavigateTab,
+        ),
+      ),
+    );
+  }
+
   Future<void> _showGoalPicker(BuildContext context) async {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -188,6 +200,7 @@ class HomeScreen extends StatelessWidget {
         controller.isChallengeCompleted(todayChallenge, now: today);
     final weeklyDone = controller.completedChallengesThisWeekCount;
     final weeklyTotal = controller.weeklyChallenges.length;
+    final unreadReminders = controller.unreadRemindersCount;
     final todayDone = controller.dailyActivitiesToday;
     final goalReached = todayDone >= progress.dailyGoal;
     final overallProgress = controller.overallLearningProgress;
@@ -239,44 +252,70 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: (isDark
-                            ? AppColors.accentGoldLight
-                            : AppColors.accentGold)
-                        .withValues(alpha: isDark ? 0.16 : 0.12),
-                    borderRadius: AppRadii.pillRadius,
-                    border: Border.all(
-                      color: (isDark
-                              ? AppColors.accentGoldLight
-                              : AppColors.accentGold)
-                          .withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.local_fire_department_outlined,
-                        size: 17,
-                        color: isDark
-                            ? AppColors.accentGoldLight
-                            : AppColors.accentGold,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${progress.streakDays}d',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: isDark
-                              ? AppColors.accentGoldLight
-                              : AppColors.accentGold,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      onPressed: () => _openNotifications(context),
+                      tooltip: 'Notifications and reminders',
+                      visualDensity: VisualDensity.compact,
+                      icon: Badge(
+                        isLabelVisible: unreadReminders > 0,
+                        label: Text('$unreadReminders'),
+                        child: Icon(
+                          unreadReminders > 0
+                              ? Icons.notifications_active_outlined
+                              : Icons.notifications_none_rounded,
+                          size: 22,
+                          color: unreadReminders > 0
+                              ? colors.primary
+                              : colors.onSurfaceVariant,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: (isDark
+                                ? AppColors.accentGoldLight
+                                : AppColors.accentGold)
+                            .withValues(alpha: isDark ? 0.16 : 0.12),
+                        borderRadius: AppRadii.pillRadius,
+                        border: Border.all(
+                          color: (isDark
+                                  ? AppColors.accentGoldLight
+                                  : AppColors.accentGold)
+                              .withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.local_fire_department_outlined,
+                            size: 17,
+                            color: isDark
+                                ? AppColors.accentGoldLight
+                                : AppColors.accentGold,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${progress.streakDays}d',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: isDark
+                                  ? AppColors.accentGoldLight
+                                  : AppColors.accentGold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

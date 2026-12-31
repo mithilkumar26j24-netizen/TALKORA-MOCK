@@ -5,6 +5,7 @@ import 'daily_topic.dart';
 import 'learning_history.dart';
 import 'lesson.dart';
 import 'qa_activity.dart';
+import 'reminder.dart';
 
 class PracticeSessionRecord {
   const PracticeSessionRecord({
@@ -84,6 +85,8 @@ class TalkoraProgress {
     this.challengeRecords = const [],
     this.learningHistory = const [],
     this.conversationNotes = const [],
+    this.reminderPreferences = const ReminderPreferences(),
+    this.readReminderIds = const [],
     this.themeMode = ThemeMode.system,
     this.hasSeenWelcome = false,
     this.hasCompletedProfileSetup = false,
@@ -110,6 +113,8 @@ class TalkoraProgress {
   final List<ChallengeProgressRecord> challengeRecords;
   final List<LearningHistoryItem> learningHistory;
   final List<ConversationNote> conversationNotes;
+  final ReminderPreferences reminderPreferences;
+  final List<String> readReminderIds;
   final ThemeMode themeMode;
   final bool hasSeenWelcome;
   final bool hasCompletedProfileSetup;
@@ -148,6 +153,8 @@ class TalkoraProgress {
     List<ChallengeProgressRecord>? challengeRecords,
     List<LearningHistoryItem>? learningHistory,
     List<ConversationNote>? conversationNotes,
+    ReminderPreferences? reminderPreferences,
+    List<String>? readReminderIds,
     ThemeMode? themeMode,
     bool? hasSeenWelcome,
     bool? hasCompletedProfileSetup,
@@ -175,6 +182,8 @@ class TalkoraProgress {
       challengeRecords: challengeRecords ?? this.challengeRecords,
       learningHistory: learningHistory ?? this.learningHistory,
       conversationNotes: conversationNotes ?? this.conversationNotes,
+      reminderPreferences: reminderPreferences ?? this.reminderPreferences,
+      readReminderIds: readReminderIds ?? this.readReminderIds,
       themeMode: themeMode ?? this.themeMode,
       hasSeenWelcome: hasSeenWelcome ?? this.hasSeenWelcome,
       hasCompletedProfileSetup:
@@ -204,6 +213,8 @@ class TalkoraProgress {
         'challengeRecords': challengeRecords.map((e) => e.toJson()).toList(),
         'learningHistory': learningHistory.map((e) => e.toJson()).toList(),
         'conversationNotes': conversationNotes.map((e) => e.toJson()).toList(),
+        'reminderPreferences': reminderPreferences.toJson(),
+        'readReminderIds': readReminderIds,
         'themeMode': themeMode.name,
         'hasSeenWelcome': hasSeenWelcome,
         'hasCompletedProfileSetup': hasCompletedProfileSetup,
@@ -235,6 +246,7 @@ class TalkoraProgress {
     final rawLearningHistory =
         json['learningHistory'] as List<dynamic>? ?? const [];
     final rawNotes = json['conversationNotes'] as List<dynamic>? ?? const [];
+    final rawReminders = json['reminderPreferences'];
 
     return TalkoraProgress(
       learnerName: json['learnerName'] as String? ?? 'Learner',
@@ -288,6 +300,13 @@ class TalkoraProgress {
           .whereType<Map<String, dynamic>>()
           .map(ConversationNote.fromJson)
           .toList(),
+      reminderPreferences: rawReminders is Map<String, dynamic>
+          ? ReminderPreferences.fromJson(rawReminders)
+          : const ReminderPreferences(),
+      readReminderIds:
+          (json['readReminderIds'] as List<dynamic>? ?? const [])
+              .map((e) => e.toString())
+              .toList(),
       themeMode: themeMode,
       hasSeenWelcome: json['hasSeenWelcome'] as bool? ?? false,
       hasCompletedProfileSetup:

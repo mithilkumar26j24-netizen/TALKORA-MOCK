@@ -19,6 +19,7 @@ import '../models/learning_history.dart';
 import '../models/lesson.dart';
 import '../models/progress.dart';
 import '../models/qa_activity.dart';
+import '../models/reminder.dart';
 import '../models/scenario.dart';
 import '../models/search_result.dart';
 import '../services/auth_service.dart';
@@ -1297,6 +1298,115 @@ class TalkoraController extends ChangeNotifier {
     final updated =
         _progress.savedPhrases.where((item) => item.id != phraseId).toList();
     _progress = _progress.copyWith(savedPhrases: updated);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  ReminderPreferences get reminderPreferences => _progress.reminderPreferences;
+
+  List<AppReminder> get activeReminders {
+    final now = DateTime.now();
+    final todayKey = Formatters.dateKey(now);
+    final prefs = _progress.reminderPreferences;
+    final readIds = _progress.readReminderIds.toSet();
+    final items = <AppReminder>[];
+
+    // 1. Daily practice goal reminder
+    if (prefs.dailyPracticeEnabled && dailyActivitiesToday < _progress.dailyGoal) {
+      final remaining = _progress.dailyGoal - dailyActivitiesToday;
+      final id = 'rem_daily_$todayKey';
+      items.add(
+        AppReminder(
+          id: id,
+          type: ReminderType.dailyPractice,
+          title: 'Daily practice reminder',
+          message:
+              'Complete $remaining more ${remaining == 1 ? 'activity' : 'activities'} today to keep your ${_progress.streakDays}d streak growing · Scheduled ${prefs.formattedTime}.',
+          actionLabel: 'Start practice',
+          isRead: readIds.contains(id),
+        ),
+      );
+    }
+
+    // 2. New daily conversation topic reminder
+    if (prefs.newTopicsEnabled && !isTodayDailyTopicCompleted) {
+      final topic = todayDailyTopic;
+      final id = 'rem_topic_${todayKey}_${topic.id}';
+      items.add(
+        AppReminder(
+          id: id,
+          type: ReminderType.newTopic,
+          title: 'New conversation topic ready',
+          message: '"${topic.title}" — ${topic.question}',
+          actionLabel: 'Open topic',
+          isRead: readIds.contains(id),
+        ),
+      );
+    }
+
+    // 3. Unfinished lesson reminder
+    if (prefs.unfinishedLessonsEnabled) {
+      final next = nextRecommendedLesson;
+      if (next != null && !_progress.completedLessonIds.contains(next.id)) {
+        final id = 'rem_lesson_${todayKey}_${next.id}';
+        items.add(
+          AppReminder(
+            id: id,
+            type: ReminderType.unfinishedLesson,
+            title: 'Unfinished lesson',
+            message:
+                'Continue "${next.title}" (${Formatters.minutesLabel(next.durationMinutes)}) for +${next.xpReward} XP.',
+            actionLabel: 'Open lesson',
+            isRead: readIds.contains(id),
+            lessonId: next.id,
+          ),
+        );
+      }
+    }
+
+    // 4. Daily speaking challenge reminder (if daily practice reminders are on)
+    if (prefs.dailyPracticeEnabled) {
+      final challenge = todayChallenge;
+      if (!isChallengeCompleted(challenge, now: now)) {
+        final id = 'rem_challenge_${todayKey}_${challenge.id}';
+        items.add(
+          AppReminder(
+            id: id,
+            type: ReminderType.speakingChallenge,
+            title: 'Daily speaking challenge',
+            message:
+                '"${challenge.title}" — ${challengeProgressCount(challenge, now: now)}/${challenge.targetCount} done (+${challenge.xpReward} XP).',
+            actionLabel: 'View challenge',
+            isRead: readIds.contains(id),
+          ),
+        );
+      }
+    }
+
+    return items;
+  }
+
+  int get unreadRemindersCount =>
+      activeReminders.where((reminder) => !reminder.isRead).length;
+
+  Future<void> markReminderRead(String reminderId) async {
+    if (_progress.readReminderIds.contains(reminderId)) return;
+    final updated = [reminderId, ..._progress.readReminderIds].take(60).toList();
+    _progress = _progress.copyWith(readReminderIds: updated);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> markAllRemindersRead() async {
+    final ids = activeReminders.map((r) => r.id).toSet();
+    final updated = {...ids, ..._progress.readReminderIds}.take(60).toList();
+    _progress = _progress.copyWith(readReminderIds: updated);
+    notifyListeners();
+    await _storage.saveProgress(_progress);
+  }
+
+  Future<void> updateReminderPreferences(ReminderPreferences prefs) async {
+    _progress = _progress.copyWith(reminderPreferences: prefs);
     notifyListeners();
     await _storage.saveProgress(_progress);
   }
