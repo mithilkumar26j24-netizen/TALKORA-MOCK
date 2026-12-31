@@ -17,6 +17,7 @@ import 'category_detail_screen.dart';
 import 'daily_topic_screen.dart';
 import 'lesson_detail_screen.dart';
 import 'roleplay_screen.dart';
+import 'search_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -81,6 +82,14 @@ class HomeScreen extends StatelessWidget {
           controller: controller,
           category: category,
         ),
+      ),
+    );
+  }
+
+  void _openSearch(BuildContext context) {
+    Navigator.of(context).push(
+      buildSmoothRoute<void>(
+        SearchScreen(controller: controller),
       ),
     );
   }
@@ -247,7 +256,43 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 16),
+
+          // Quick Search Bar
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 25),
+            child: PressableCard(
+              onTap: () => _openSearch(context),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              borderRadius: BorderRadius.circular(AppRadii.md + 2),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.search_rounded,
+                    size: 20,
+                    color: colors.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Search conversation topics & lessons...',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 16,
+                    color: colors.primary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
 
           // 2. Daily Learning Goal Card
           FadeSlideIn(

@@ -210,4 +210,39 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('Search screen searches conversation topics and lessons',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Search conversation topics & lessons...'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Try searching for'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'feedback');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Giving Feedback People Actually Hear'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Asking for Better Feedback'),
+      180,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Asking for Better Feedback'), findsOneWidget);
+
+    await tester.tap(find.text('Asking for Better Feedback'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Asking for Better Feedback'), findsWidgets);
+
+    controller.dispose();
+  });
 }

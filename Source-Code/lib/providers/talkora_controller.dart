@@ -9,6 +9,7 @@ import '../models/daily_topic.dart';
 import '../models/lesson.dart';
 import '../models/progress.dart';
 import '../models/scenario.dart';
+import '../models/search_result.dart';
 import '../services/auth_service.dart';
 import '../services/storage_service.dart';
 import '../utils/formatters.dart';
@@ -232,6 +233,99 @@ class TalkoraController extends ChangeNotifier {
 
   List<DailyConversationTopic> dailyTopicsInCategory(LessonCategory category) =>
       kDailyTopics.where((topic) => topic.category == category).toList();
+
+  DateTime dateForDailyTopic(
+    DailyConversationTopic topic, {
+    DateTime? referenceDate,
+  }) {
+    final base = referenceDate ?? DateTime.now();
+    final today = DateTime(base.year, base.month, base.day);
+    for (var offset = 0; offset < kDailyTopics.length; offset++) {
+      final candidate = DateTime(today.year, today.month, today.day - offset);
+      if (getDailyTopicForDate(candidate).id == topic.id) {
+        return candidate;
+      }
+    }
+    return today;
+  }
+
+  TalkoraSearchResults searchContent(
+    String rawQuery, {
+    LessonCategory? category,
+  }) {
+    final tokens = rawQuery
+        .trim()
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((token) => token.isNotEmpty)
+        .toList();
+
+    bool matchesAll(String haystack) {
+      if (tokens.isEmpty) return true;
+      return tokens.every(haystack.contains);
+    }
+
+    int scoreItem(String title, String haystack) {
+      if (tokens.isEmpty) return 0;
+      final lowerTitle = title.toLowerCase();
+      var score = 0;
+      for (final token in tokens) {
+        if (lowerTitle.contains(token)) {
+          score += 10;
+        } else if (haystack.contains(token)) {
+          score += 2;
+        }
+      }
+      return score;
+    }
+
+    final matchedLessons = <({Lesson item, int score})>[];
+    for (final lesson in kLessons) {
+      if (category != null && lesson.category != category) continue;
+      final stepText = lesson.steps
+          .map((s) => '${s.title} ${s.takeaway} ${s.keyPhrases.join(' ')}')
+          .join(' ');
+      final haystack =
+          '${lesson.title} ${lesson.subtitle} ${lesson.summary} ${lesson.category.label} ${lesson.difficulty.label} $stepText'
+              .toLowerCase();
+      if (matchesAll(haystack)) {
+        matchedLessons.add((item: lesson, score: scoreItem(lesson.title, haystack)));
+      }
+    }
+    matchedLessons.sort((a, b) => b.score.compareTo(a.score));
+
+    final matchedTopics = <({DailyConversationTopic item, int score})>[];
+    for (final topic in kDailyTopics) {
+      if (category != null && topic.category != category) continue;
+      final haystack =
+          '${topic.title} ${topic.question} ${topic.context} ${topic.category.label} ${topic.difficulty.label} ${topic.coachingTip} ${topic.followUpPrompts.join(' ')} ${topic.usefulPhrases.join(' ')}'
+              .toLowerCase();
+      if (matchesAll(haystack)) {
+        matchedTopics.add((item: topic, score: scoreItem(topic.title, haystack)));
+      }
+    }
+    matchedTopics.sort((a, b) => b.score.compareTo(a.score));
+
+    final matchedScenarios = <({RoleplayScenario item, int score})>[];
+    for (final scenario in kScenarios) {
+      if (category != null && scenario.category != category) continue;
+      final haystack =
+          '${scenario.title} ${scenario.subtitle} ${scenario.setting} ${scenario.objective} ${scenario.partnerName} ${scenario.partnerRole} ${scenario.category.label} ${scenario.difficulty.label}'
+              .toLowerCase();
+      if (matchesAll(haystack)) {
+        matchedScenarios.add(
+          (item: scenario, score: scoreItem(scenario.title, haystack)),
+        );
+      }
+    }
+    matchedScenarios.sort((a, b) => b.score.compareTo(a.score));
+
+    return TalkoraSearchResults(
+      lessons: matchedLessons.map((e) => e.item).toList(),
+      dailyTopics: matchedTopics.map((e) => e.item).toList(),
+      scenarios: matchedScenarios.map((e) => e.item).toList(),
+    );
+  }
 
   Future<void> load() async {
     _progress = await _storage.loadProgress();

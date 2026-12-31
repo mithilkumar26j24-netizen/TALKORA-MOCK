@@ -9,6 +9,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/motion.dart';
 import 'daily_topic_screen.dart';
 import 'lesson_detail_screen.dart';
+import 'search_screen.dart';
 
 class LessonsScreen extends StatefulWidget {
   const LessonsScreen({super.key, required this.controller});
@@ -74,6 +75,18 @@ class _LessonsScreenState extends State<LessonsScreen> {
     );
   }
 
+  void _openGlobalSearch() {
+    Navigator.of(context).push(
+      buildSmoothRoute<void>(
+        SearchScreen(
+          controller: widget.controller,
+          initialQuery: _searchController.text.trim(),
+          initialCategory: _selectedCategory,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -107,6 +120,12 @@ class _LessonsScreenState extends State<LessonsScreen> {
                         ),
                       ),
                     ),
+                    IconButton(
+                      onPressed: _openGlobalSearch,
+                      tooltip: 'Search all topics and lessons',
+                      icon: const Icon(Icons.manage_search_rounded, size: 22),
+                    ),
+                    const SizedBox(width: 4),
                     FilterChip(
                       selected: _savedOnly,
                       onSelected: (value) => setState(() => _savedOnly = value),
