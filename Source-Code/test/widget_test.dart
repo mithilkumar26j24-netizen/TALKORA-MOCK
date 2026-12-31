@@ -118,6 +118,11 @@ void main() {
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
     expect(find.text('Overall journey'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Skill mastery'),
+      260,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Skill mastery'), findsOneWidget);
 
     await tester.tap(find.text('Profile'));
@@ -645,6 +650,43 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(controller.progress.xp, greaterThan(0));
+
+    controller.dispose();
+  });
+
+  testWidgets('Progress dashboard displays lessons, activities, sessions, and achievements',
+      (tester) async {
+    final controller = TalkoraController();
+    await controller.load();
+    await controller.continueAsGuest();
+    await controller.skipProfileSetup();
+
+    await tester.pumpWidget(TalkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Progress'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Progress Dashboard'), findsOneWidget);
+    expect(find.text('Completed lessons'), findsOneWidget);
+    expect(find.text('Completed activities'), findsOneWidget);
+    expect(find.text('Practice sessions'), findsOneWidget);
+    expect(find.text('Achievements'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Activity breakdown'),
+      220,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Activity breakdown'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Learning achievements'),
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Learning achievements'), findsOneWidget);
+    expect(find.text('First Lesson'), findsOneWidget);
 
     controller.dispose();
   });

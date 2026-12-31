@@ -9,6 +9,7 @@ import '../data/guided_practice_data.dart';
 import '../data/lessons_data.dart';
 import '../data/qa_activities_data.dart';
 import '../data/scenarios_data.dart';
+import '../models/achievement.dart';
 import '../models/ai_partner.dart';
 import '../models/auth_user.dart';
 import '../models/challenge.dart';
@@ -107,7 +108,93 @@ class TalkoraController extends ChangeNotifier {
   int get completedDrillsCount => _progress.completedDrillIds.length;
   int get completedGuidedCount => _progress.completedGuidedIds.length;
   int get completedQaCount => _progress.qaHistory.length;
+  int get completedChallengesTotalCount =>
+      _progress.challengeRecords.where((record) => record.isCompleted).length;
+  int get completedActivitiesCount =>
+      completedDrillsCount +
+      completedGuidedCount +
+      completedQaCount +
+      completedDailyTopicsCount +
+      completedChallengesTotalCount;
   int get practiceSessionsCount => _progress.sessionHistory.length;
+
+  List<LearningAchievement> get learningAchievements => [
+        LearningAchievement(
+          id: 'first_lesson',
+          title: 'First Lesson',
+          description: 'Complete 1 structured lesson',
+          icon: Icons.menu_book_outlined,
+          color: LessonCategory.dailyLife.color,
+          current: completedLessonsCount,
+          target: 1,
+        ),
+        LearningAchievement(
+          id: 'quick_learner',
+          title: 'Quick Learner',
+          description: 'Complete 5 lessons',
+          icon: Icons.school_outlined,
+          color: LessonCategory.education.color,
+          current: completedLessonsCount,
+          target: 5,
+        ),
+        LearningAchievement(
+          id: 'first_session',
+          title: 'First Practice',
+          description: 'Finish 1 roleplay or AI session',
+          icon: Icons.forum_outlined,
+          color: LessonCategory.workplace.color,
+          current: practiceSessionsCount,
+          target: 1,
+        ),
+        LearningAchievement(
+          id: 'streak_3',
+          title: 'Streak Starter',
+          description: 'Build a 3-day streak',
+          icon: Icons.local_fire_department_outlined,
+          color: LessonCategory.speaking.color,
+          current: _progress.streakDays,
+          target: 3,
+        ),
+        LearningAchievement(
+          id: 'streak_7',
+          title: 'Weekly Rhythm',
+          description: 'Build a 7-day streak',
+          icon: Icons.emoji_events_outlined,
+          color: LessonCategory.speaking.color,
+          current: _progress.streakDays,
+          target: 7,
+        ),
+        LearningAchievement(
+          id: 'activity_explorer',
+          title: 'Activity Explorer',
+          description: 'Finish 5 activities or topics',
+          icon: Icons.bolt_outlined,
+          color: LessonCategory.interviews.color,
+          current: completedActivitiesCount,
+          target: 5,
+        ),
+        LearningAchievement(
+          id: 'challenge_taker',
+          title: 'Challenge Taker',
+          description: 'Complete 1 speaking challenge',
+          icon: Icons.flag_outlined,
+          color: LessonCategory.social.color,
+          current: completedChallengesTotalCount,
+          target: 1,
+        ),
+        LearningAchievement(
+          id: 'phrase_collector',
+          title: 'Phrase Collector',
+          description: 'Save 5 useful phrases',
+          icon: Icons.bookmark_border_rounded,
+          color: LessonCategory.social.color,
+          current: _progress.savedPhrases.length,
+          target: 5,
+        ),
+      ];
+
+  int get unlockedAchievementsCount =>
+      learningAchievements.where((item) => item.isUnlocked).length;
 
   bool isGuidedCompleted(String id) =>
       _progress.completedGuidedIds.contains(id);
@@ -242,13 +329,22 @@ class TalkoraController extends ChangeNotifier {
   }
 
   double get overallLearningProgress {
-    final totalUnits = kLessons.length + kDrills.length + kScenarios.length;
+    final totalUnits = kLessons.length +
+        kDrills.length +
+        kScenarios.length +
+        kGuidedConversations.length +
+        kQaQuestions.length;
     if (totalUnits == 0) return 0;
-    final uniqueScenarioIds =
-        _progress.sessionHistory.map((e) => e.scenarioId).toSet().length;
+    final uniqueScenarioIds = _progress.sessionHistory
+        .map((e) => e.scenarioId)
+        .where((id) => kScenarios.any((s) => s.id == id))
+        .toSet()
+        .length;
     final doneUnits = _progress.completedLessonIds.length +
         _progress.completedDrillIds.length +
-        uniqueScenarioIds;
+        uniqueScenarioIds +
+        _progress.completedGuidedIds.length +
+        _progress.qaHistory.length;
     return (doneUnits / totalUnits).clamp(0.0, 1.0);
   }
 

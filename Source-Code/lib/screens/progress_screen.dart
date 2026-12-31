@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/achievement.dart';
 import '../models/lesson.dart';
 import '../providers/talkora_controller.dart';
 import '../theme/app_theme.dart';
@@ -118,6 +119,20 @@ class ProgressScreen extends StatelessWidget {
     final avgScore = progress.averageSessionScore.round();
     final overall = controller.overallLearningProgress;
     final overallPct = (overall * 100).round();
+    final achievements = controller.learningAchievements;
+    final unlockedCount = controller.unlockedAchievementsCount;
+    final lessonsDone = controller.completedLessonsCount;
+    final lessonsTotal = controller.lessons.length;
+    final drillsDone = controller.completedDrillsCount;
+    final drillsTotal = controller.drills.length;
+    final guidedDone = controller.completedGuidedCount;
+    final guidedTotal = controller.guidedConversations.length;
+    final qaDone = controller.completedQaCount;
+    final qaTotal = controller.qaQuestions.length;
+    final dailyTopicsDone = controller.completedDailyTopicsCount;
+    final challengesDone = controller.completedChallengesTotalCount;
+    final activitiesDone = controller.completedActivitiesCount;
+    final sessionsDone = controller.practiceSessionsCount;
 
     return SafeArea(
       child: ListView(
@@ -128,7 +143,7 @@ class ProgressScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Progress',
+                  'Progress Dashboard',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.4,
@@ -136,7 +151,7 @@ class ProgressScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  'Track your consistency, mastery, and go-to communication phrases.',
+                  'Your completed lessons, activities, sessions, and learning milestones.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
@@ -147,7 +162,7 @@ class ProgressScreen extends StatelessWidget {
           const SizedBox(height: 18),
 
           FadeSlideIn(
-            delay: const Duration(milliseconds: 40),
+            delay: const Duration(milliseconds: 35),
             child: Row(
               children: [
                 Expanded(
@@ -183,10 +198,10 @@ class ProgressScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
           FadeSlideIn(
-            delay: const Duration(milliseconds: 80),
+            delay: const Duration(milliseconds: 65),
             child: PressableCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,16 +241,188 @@ class ProgressScreen extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 14),
+
+          // 2x2 Summary Dashboard Cards
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 90),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                const spacing = 12.0;
+                final tileWidth = (constraints.maxWidth - spacing) / 2;
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  children: [
+                    SizedBox(
+                      width: tileWidth,
+                      child: _DashboardCountCard(
+                        icon: Icons.menu_book_outlined,
+                        label: 'Completed lessons',
+                        value: '$lessonsDone/$lessonsTotal',
+                        subtitle: lessonsTotal == 0
+                            ? '0%'
+                            : '${((lessonsDone / lessonsTotal) * 100).round()}% done',
+                        color: isDark
+                            ? AppColors.primaryLight
+                            : AppColors.primary,
+                      ),
+                    ),
+                    SizedBox(
+                      width: tileWidth,
+                      child: _DashboardCountCard(
+                        icon: Icons.task_alt_rounded,
+                        label: 'Completed activities',
+                        value: '$activitiesDone',
+                        subtitle: 'Drills, Q&As, topics & challenges',
+                        color: AppColors.accentBlue,
+                      ),
+                    ),
+                    SizedBox(
+                      width: tileWidth,
+                      child: _DashboardCountCard(
+                        icon: Icons.forum_outlined,
+                        label: 'Practice sessions',
+                        value: '$sessionsDone',
+                        subtitle: progress.sessionHistory.isEmpty
+                            ? 'Roleplays & AI partner'
+                            : 'Avg score $avgScore',
+                        color: isDark
+                            ? AppColors.secondaryLight
+                            : AppColors.secondary,
+                      ),
+                    ),
+                    SizedBox(
+                      width: tileWidth,
+                      child: _DashboardCountCard(
+                        icon: Icons.emoji_events_outlined,
+                        label: 'Achievements',
+                        value: '$unlockedCount/${achievements.length}',
+                        subtitle: unlockedCount == achievements.length
+                            ? 'All unlocked!'
+                            : '${achievements.length - unlockedCount} to unlock',
+                        color: isDark
+                            ? AppColors.accentGoldLight
+                            : AppColors.accentGold,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
           const SizedBox(height: 24),
 
+          // Activity Breakdown
           FadeSlideIn(
-            delay: const Duration(milliseconds: 120),
+            delay: const Duration(milliseconds: 110),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SectionHeader(
+                  title: 'Activity breakdown',
+                  subtitle: 'Progress across every way you practice in Talkora',
+                ),
+                const SizedBox(height: 12),
+                PressableCard(
+                  child: Column(
+                    children: [
+                      _BreakdownRow(
+                        icon: Icons.menu_book_outlined,
+                        label: 'Guided lessons',
+                        value: '$lessonsDone/$lessonsTotal',
+                        ratio: lessonsTotal == 0 ? 0 : lessonsDone / lessonsTotal,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(height: 13),
+                      _BreakdownRow(
+                        icon: Icons.bolt_outlined,
+                        label: 'Quick drills',
+                        value: '$drillsDone/$drillsTotal',
+                        ratio: drillsTotal == 0 ? 0 : drillsDone / drillsTotal,
+                        color: AppColors.secondary,
+                      ),
+                      const SizedBox(height: 13),
+                      _BreakdownRow(
+                        icon: Icons.question_answer_outlined,
+                        label: 'Guided Q&A practices',
+                        value: '$guidedDone/$guidedTotal',
+                        ratio: guidedTotal == 0 ? 0 : guidedDone / guidedTotal,
+                        color: AppColors.accentSage,
+                      ),
+                      const SizedBox(height: 13),
+                      _BreakdownRow(
+                        icon: Icons.quiz_outlined,
+                        label: 'Q&A feedback activities',
+                        value: '$qaDone/$qaTotal',
+                        ratio: qaTotal == 0 ? 0 : qaDone / qaTotal,
+                        color: AppColors.accentPlum,
+                      ),
+                      const SizedBox(height: 13),
+                      _BreakdownRow(
+                        icon: Icons.today_outlined,
+                        label: 'Daily conversations',
+                        value: '$dailyTopicsDone completed',
+                        ratio: (dailyTopicsDone / 7).clamp(0.0, 1.0),
+                        color: AppColors.accentBlue,
+                      ),
+                      const SizedBox(height: 13),
+                      _BreakdownRow(
+                        icon: Icons.flag_outlined,
+                        label: 'Speaking challenges',
+                        value: '$challengesDone completed',
+                        ratio: (challengesDone / 5).clamp(0.0, 1.0),
+                        color: AppColors.accentGold,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Learning Achievements
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 130),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SectionHeader(
+                  title: 'Learning achievements',
+                  subtitle: '$unlockedCount of ${achievements.length} badges unlocked',
+                ),
+                const SizedBox(height: 12),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    const spacing = 10.0;
+                    final cardWidth = (constraints.maxWidth - spacing) / 2;
+                    return Wrap(
+                      spacing: spacing,
+                      runSpacing: spacing,
+                      children: achievements.map((achievement) {
+                        return SizedBox(
+                          width: cardWidth,
+                          child: _AchievementCard(achievement: achievement),
+                        );
+                      }).toList(),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Skill Mastery
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 150),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SectionHeader(
                   title: 'Skill mastery',
-                  subtitle: 'Grows as you complete lessons and roleplays',
+                  subtitle: 'Grows as you complete lessons, drills, and roleplays',
                 ),
                 const SizedBox(height: 12),
                 PressableCard(
@@ -291,8 +478,9 @@ class ProgressScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
 
+          // Saved Phrasebook
           FadeSlideIn(
-            delay: const Duration(milliseconds: 160),
+            delay: const Duration(milliseconds: 170),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -372,14 +560,15 @@ class ProgressScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
 
+          // Recent Practice Sessions
           FadeSlideIn(
-            delay: const Duration(milliseconds: 200),
+            delay: const Duration(milliseconds: 195),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SectionHeader(
                   title: 'Recent practice sessions',
-                  subtitle: 'Scores from completed roleplays',
+                  subtitle: 'Scores from roleplays and AI partner chats',
                 ),
                 const SizedBox(height: 12),
                 if (progress.sessionHistory.isEmpty)
@@ -387,7 +576,7 @@ class ProgressScreen extends StatelessWidget {
                     icon: Icons.history_rounded,
                     title: 'No sessions yet',
                     message:
-                        'Complete a roleplay in Practice to track clarity, empathy, and confidence.',
+                        'Complete a roleplay or AI partner chat in Practice to track clarity, empathy, and confidence.',
                   )
                 else
                   PressableCard(
@@ -446,6 +635,208 @@ class ProgressScreen extends StatelessWidget {
                   ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DashboardCountCard extends StatelessWidget {
+  const _DashboardCountCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.subtitle,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final String subtitle;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return PressableCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: isDark ? 0.22 : 0.12),
+              borderRadius: BorderRadius.circular(AppRadii.sm + 2),
+            ),
+            child: Icon(icon, size: 18, color: color),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            value,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 1),
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colors.onSurfaceVariant,
+              fontSize: 10.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BreakdownRow extends StatelessWidget {
+  const _BreakdownRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.ratio,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final double ratio;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 17, color: color),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Text(
+              value,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        SmoothProgressBar(
+          value: ratio,
+          color: color,
+          height: 5.5,
+        ),
+      ],
+    );
+  }
+}
+
+class _AchievementCard extends StatelessWidget {
+  const _AchievementCard({required this.achievement});
+
+  final LearningAchievement achievement;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final unlocked = achievement.isUnlocked;
+    final accent = unlocked ? achievement.color : colors.onSurfaceVariant;
+    final clampedCurrent = achievement.current.clamp(0, achievement.target);
+
+    return PressableCard(
+      padding: const EdgeInsets.all(13),
+      color: unlocked
+          ? achievement.color.withValues(alpha: isDark ? 0.14 : 0.06)
+          : colors.surface,
+      borderColor: unlocked
+          ? achievement.color.withValues(alpha: isDark ? 0.36 : 0.28)
+          : colors.outlineVariant,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: isDark ? 0.22 : 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  unlocked ? Icons.check_rounded : achievement.icon,
+                  size: 17,
+                  color: accent,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                unlocked ? 'Unlocked' : '$clampedCurrent/${achievement.target}',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: unlocked ? achievement.color : colors.onSurfaceVariant,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 10.5,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 9),
+          Text(
+            achievement.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            achievement.description,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colors.onSurfaceVariant,
+              height: 1.28,
+            ),
+          ),
+          const SizedBox(height: 8),
+          SmoothProgressBar(
+            value: achievement.progressRatio,
+            color: unlocked ? achievement.color : colors.outline,
+            height: 4.5,
           ),
         ],
       ),
